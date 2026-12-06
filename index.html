@@ -91,14 +91,18 @@
       <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
         
         <!-- Left: 9:16 Keyframe Display -->
-        <div class="md:col-span-5 bg-white border border-[#E5DDD0] rounded-2xl p-4 shadow-sm">
+        <div class="md:col-span-5 bg-white border border-[#E5DDD0] rounded-2xl p-4 shadow-sm space-y-3">
           <div class="aspect-[9/16] w-full rounded-xl overflow-hidden bg-[#EFE8DC] relative flex items-center justify-center">
-            <img id="keyframeImg" class="w-full h-full object-cover hidden" alt="Generated Story Keyframe" />
+            <img id="keyframeImg" crossorigin="anonymous" class="w-full h-full object-cover hidden" alt="Generated Story Keyframe" />
             <div id="imageLoader" class="text-center p-6 space-y-2">
               <div class="w-8 h-8 border-2 border-[#3D6B52] border-t-transparent rounded-full animate-spin mx-auto"></div>
               <p class="text-xs font-medium text-[#5C5248]" id="step3StatusText">Gemini is writing director prompts...</p>
             </div>
           </div>
+          <a id="downloadImgLink" download="kathaframe-keyframe.jpg" target="_blank"
+            class="hidden block text-center text-xs py-2 rounded-lg border border-[#D8CEC0] hover:bg-[#F5EFE6] font-medium text-[#4E443B]">
+            Download 9:16 Keyframe
+          </a>
         </div>
 
         <!-- Right: Director's Prompt Breakdown & Animate CTA -->
@@ -141,24 +145,27 @@
         <h2 class="text-2xl font-bold" id="finalTitleDisplay">Your Story Clip</h2>
 
         <div class="aspect-[9/16] w-full rounded-xl overflow-hidden bg-[#1D1A17] relative flex items-center justify-center">
+          <canvas id="storyCanvas" width="540" height="960" class="w-full h-full object-cover hidden"></canvas>
           <video id="storyVideoPlayer" controls autoplay loop playsinline class="w-full h-full object-cover hidden"></video>
           <div id="videoLoader" class="text-center p-6 space-y-3 text-[#FAF6F0]">
             <div class="w-9 h-9 border-2 border-[#E07A5F] border-t-transparent rounded-full animate-spin mx-auto"></div>
-            <p class="text-sm font-medium">Rendering motion & audio with Gemini Omni...</p>
-            <p class="text-xs text-[#B5AAA0]">This usually takes 20–45 seconds.</p>
+            <p class="text-sm font-medium">Rendering 8s animated story clip...</p>
+            <p class="text-xs text-[#B5AAA0]">Applying camera push-in, atmospheric particles & title overlay.</p>
           </div>
         </div>
 
-        <p id="videoErrorBox" class="hidden text-xs text-left p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900"></p>
-
-        <div class="flex justify-center gap-3 pt-1">
+        <div class="flex flex-wrap justify-center gap-2.5 pt-1">
           <button onclick="goToStep(3)" class="text-xs px-4 py-2.5 rounded-xl border border-[#D8CEC0] hover:bg-[#F5EFE6]">
             ← Back to Frame
           </button>
-          <a id="downloadVideoLink" download="ghibli-story.mp4"
-            class="hidden text-xs px-5 py-2.5 rounded-xl bg-[#3D6B52] text-white font-semibold hover:bg-[#2F5540]">
-            Download MP4
+          <a id="downloadVideoLink" download="kathaframe-story.webm"
+            class="hidden text-xs px-4 py-2.5 rounded-xl bg-[#3D6B52] text-white font-semibold hover:bg-[#2F5540]">
+            Download Video
           </a>
+          <button id="copyPromptBtn" onclick="copyMotionPrompt()"
+            class="text-xs px-4 py-2.5 rounded-xl bg-[#F4EFE6] hover:bg-[#EAE1D3] text-[#4E443B] font-medium">
+            Copy Prompt for Flow
+          </button>
         </div>
       </div>
     </section>
@@ -174,6 +181,7 @@
         tag: 'Cozy Rain • Bengaluru Streets',
         desc: 'Warm tungsten bulbs glowing against rain-soaked blue shutters, steaming steel tumblers, and quiet evening shelter.',
         accent: 'bg-[#E6EFEA] text-[#2B543E]',
+        effect: 'rain',
         questions: [
           { q: 'Who is taking shelter from the rain, and what are they wearing?', placeholder: 'e.g., A tired engineering student in an oversized olive jacket holding a damp notebook' },
           { q: 'What small comforting detail happens at the stall?', placeholder: 'e.g., The chaiwala pours hot ginger tea from a height into a glass tumbler, steam rising' },
@@ -186,6 +194,7 @@
         tag: 'Golden Dusk • Food ASMR',
         desc: '3D hand-painted textures of brass vessels, crackling mustard seeds, rising steam, and golden late-afternoon sunbeams.',
         accent: 'bg-[#F9EBE2] text-[#9E4322]',
+        effect: 'steam',
         questions: [
           { q: 'Who is cooking, and what does the kitchen look like?', placeholder: 'e.g., An elderly grandmother with silver hair in a sunlit terracotta courtyard kitchen' },
           { q: 'What dish is being prepared right now?', placeholder: 'e.g., Flipping a golden ghee-roasted masala dosa on a cast-iron tawa' },
@@ -198,6 +207,7 @@
         tag: 'Warm Amber • Friendship',
         desc: 'Soft Y2K digicam glow, empty college corridors after a hackathon, shared headphones, and quiet ambition.',
         accent: 'bg-[#EAEAF6] text-[#3B3C7A]',
+        effect: 'dust',
         questions: [
           { q: 'Who is in the scene, and where on campus are they?', placeholder: 'e.g., Two best friends sitting on the rooftop steps overlooking glowing city lights' },
           { q: 'What are they doing in this quiet moment?', placeholder: 'e.g., Sharing a packet of biscuits and sketching an app idea in a spiral notebook' },
@@ -210,6 +220,7 @@
         tag: 'Fireflies • Studio Wonder',
         desc: 'Lush emerald paddy fields at blue hour, swaying banyan leaves, glowing fireflies, and gentle childhood wonder.',
         accent: 'bg-[#E5F0EC] text-[#24594B]',
+        effect: 'fireflies',
         questions: [
           { q: 'Who is walking along the village path?', placeholder: 'e.g., A young girl carrying a glowing brass lantern beside a misty pond' },
           { q: 'What subtle magical moment unfolds?', placeholder: 'e.g., Dozens of golden fireflies lift off from the tall grass and swirl around her' },
@@ -219,7 +230,8 @@
     ];
 
     let selectedArchetype = null;
-    let generatedImageBase64 = null;
+    let currentSceneTitle = 'Untitled Scene';
+    let animationFrameId = null;
 
     // Render Archetype Cards on Load
     const grid = document.getElementById('archetypeGrid');
@@ -261,6 +273,7 @@
     }
 
     function goToStep(stepNum) {
+      if (animationFrameId) cancelAnimationFrame(animationFrameId);
       [1, 2, 3, 4].forEach(n => {
         document.getElementById(`step-${n}`).classList.toggle('hidden', n !== stepNum);
         const pill = document.getElementById(`pill-${n}`);
@@ -279,7 +292,7 @@
       return key;
     }
 
-    // STEP 3: Chain Text Prompt Architect + 9:16 Keyframe Image Generation
+    // STEP 3: Gemini 3.5 Flash-Lite Prompt Architect + Free 9:16 Keyframe Image
     async function generateStoryboard() {
       const apiKey = getApiKey();
       const answers = selectedArchetype.questions.map((qObj, idx) => {
@@ -289,13 +302,15 @@
 
       goToStep(3);
       document.getElementById('keyframeImg').classList.add('hidden');
+      document.getElementById('downloadImgLink').classList.add('hidden');
       document.getElementById('imageLoader').classList.remove('hidden');
       document.getElementById('animateBtn').disabled = true;
       document.getElementById('step3StatusText').textContent = 'Gemini is crafting your cinematic prompts...';
 
       try {
-        // Call 1: Gemini 3.5 Flash writes structured image & video prompts
-const architectRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`, {          method: 'POST',
+        // Call 1: Gemini 3.5 Flash-Lite (Free Tier) writes structured image & video prompts
+        const architectRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`, {
+          method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             contents: [{
@@ -307,7 +322,7 @@ ${answers}
 
 Generate a JSON object with:
 1. "title": A poetic 3-5 word title for this scene.
-2. "image_prompt": A rich, detailed 9:16 vertical keyframe prompt specifying 3D Studio Ghibli-inspired hand-painted aesthetic, warm lighting, camera framing, Indian architectural/cultural details, and textures (no text/watermarks in image).
+2. "image_prompt": A rich, detailed 9:16 vertical keyframe prompt specifying Studio Ghibli hand-painted anime style, warm lighting, camera framing, Indian architectural/cultural details, and textures (no text or watermarks).
 3. "video_motion_prompt": A 10-second image-to-video motion & audio direction prompt describing subtle character motion, environmental physics (steam, rain, leaves, light), smooth camera movement, and rich spatial ASMR sound effects or brief natural dialogue.`
               }]
             }],
@@ -330,117 +345,173 @@ Generate a JSON object with:
         if (!architectRes.ok) throw new Error(architectData.error?.message || 'Prompt generation failed');
 
         const blueprint = JSON.parse(architectData.candidates[0].content.parts[0].text);
+        currentSceneTitle = blueprint.title;
         document.getElementById('storyTitleDisplay').textContent = blueprint.title;
         document.getElementById('finalTitleDisplay').textContent = blueprint.title;
         document.getElementById('imagePromptBox').value = blueprint.image_prompt;
         document.getElementById('videoPromptBox').value = blueprint.video_motion_prompt;
 
-        // Call 2: Generate 9:16 Keyframe Image via Gemini 3.1 Flash Image (Nano Banana 2)
+        // Call 2: Free 9:16 Keyframe Image Generation (Zero billing required)
         document.getElementById('step3StatusText').textContent = 'Painting your 9:16 keyframe...';
-        const imgRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image-preview:generateContent?key=${apiKey}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: blueprint.image_prompt }] }],
-            generationConfig: {
-              responseModalities: ['IMAGE'],
-              imageConfig: { aspectRatio: '9:16' }
-            }
-          })
-        });
-
-        const imgData = await imgRes.json();
-        if (!imgRes.ok) throw new Error(imgData.error?.message || 'Image generation failed');
-
-        const imagePart = imgData.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
-        if (!imagePart) throw new Error('No image returned from model.');
-
-        generatedImageBase64 = imagePart.inlineData.data;
-        const mimeType = imagePart.inlineData.mimeType || 'image/png';
+        const shortVisualPrompt = blueprint.image_prompt.slice(0, 650);
+        const encodedPrompt = encodeURIComponent(shortVisualPrompt);
+        const seed = Math.floor(Math.random() * 999999);
+        const freeImageUrl = `https://image.pollinations.ai/prompt/${encodedPrompt}?width=720&height=1280&model=flux&nologo=true&seed=${seed}`;
 
         const imgEl = document.getElementById('keyframeImg');
-        imgEl.src = `data:${mimeType};base64,${generatedImageBase64}`;
+        await new Promise((resolve, reject) => {
+          imgEl.onload = resolve;
+          imgEl.onerror = () => reject(new Error('Image server busy—click "Craft Prompt & Generate Frame" again.'));
+          imgEl.src = freeImageUrl;
+        });
+
         imgEl.classList.remove('hidden');
         document.getElementById('imageLoader').classList.add('hidden');
         document.getElementById('animateBtn').disabled = false;
+
+        const dlImg = document.getElementById('downloadImgLink');
+        dlImg.href = freeImageUrl;
+        dlImg.classList.remove('hidden');
 
       } catch (err) {
         document.getElementById('step3StatusText').textContent = `Error: ${err.message}`;
       }
     }
 
-    // STEP 4: Image-to-Video via Gemini Omni 1.2 Flash (Interactions API)
+    // STEP 4: 100% Free In-Browser Cinematic Story Animator + MP4/WebM Recorder
     async function animateVideo() {
-      const apiKey = getApiKey();
-      const motionPrompt = document.getElementById('videoPromptBox').value.trim();
-
       goToStep(4);
-      document.getElementById('storyVideoPlayer').classList.add('hidden');
-      document.getElementById('videoLoader').classList.remove('hidden');
-      document.getElementById('videoErrorBox').classList.add('hidden');
-      document.getElementById('downloadVideoLink').classList.add('hidden');
+      const canvas = document.getElementById('storyCanvas');
+      const player = document.getElementById('storyVideoPlayer');
+      const loader = document.getElementById('videoLoader');
+      const dlLink = document.getElementById('downloadVideoLink');
 
+      player.classList.add('hidden');
+      canvas.classList.add('hidden');
+      dlLink.classList.add('hidden');
+      loader.classList.remove('hidden');
+
+      const img = document.getElementById('keyframeImg');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+      const effectType = selectedArchetype?.effect || 'dust';
+
+      // Create atmospheric particles (raindrops, steam wisps, or fireflies)
+      const particles = Array.from({ length: effectType === 'rain' ? 90 : 35 }, () => ({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: effectType === 'rain' ? 1.5 : (2 + Math.random() * 3.5),
+        speedY: effectType === 'rain' ? (10 + Math.random() * 8) : (effectType === 'steam' ? -(0.8 + Math.random() * 1.2) : (Math.random() - 0.5) * 0.8),
+        speedX: effectType === 'rain' ? -1.5 : (Math.random() - 0.5) * 0.7,
+        alpha: 0.3 + Math.random() * 0.6,
+        phase: Math.random() * Math.PI * 2
+      }));
+
+      // Record an 8-second downloadable video clip directly from Canvas
+      let recorder = null;
+      const chunks = [];
       try {
-        const videoRes = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-goog-api-key': apiKey
-          },
-          body: JSON.stringify({
-            model: 'gemini-omni-1.2-flash',
-            input: [
-              { type: 'image', data: generatedImageBase64, mime_type: 'image/png' },
-              { type: 'text', text: motionPrompt }
-            ],
-            response_format: {
-              type: 'video',
-              aspect_ratio: '9:16',
-              duration: '8s',
-              resolution: '720p'
-            }
-          })
+        const stream = canvas.captureStream(30);
+        recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+        recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+        recorder.onstop = () => {
+          const blob = new Blob(chunks, { type: 'video/webm' });
+          const url = URL.createObjectURL(blob);
+          dlLink.href = url;
+          dlLink.classList.remove('hidden');
+        };
+        recorder.start();
+        setTimeout(() => { if (recorder && recorder.state === 'recording') recorder.stop(); }, 8000);
+      } catch (e) {
+        // Fallback if browser restricts MediaRecorder on cross-origin canvas
+      }
+
+      loader.classList.add('hidden');
+      canvas.classList.remove('hidden');
+
+      const startTime = performance.now();
+
+      function renderFrame(now) {
+        const elapsed = (now - startTime) / 1000;
+        // Smooth 10-second breathing Ken Burns zoom & pan
+        const progress = (Math.sin((elapsed / 10) * Math.PI - Math.PI / 2) + 1) / 2;
+        const scale = 1.0 + progress * 0.12;
+        const offsetX = -((W * scale - W) * (0.3 + progress * 0.4));
+        const offsetY = -((H * scale - H) * 0.5);
+
+        ctx.clearRect(0, 0, W, H);
+        ctx.drawImage(img, offsetX, offsetY, W * scale, H * scale);
+
+        // Warm Ghibli film vignette
+        const grad = ctx.createRadialGradient(W / 2, H / 2, H * 0.2, W / 2, H / 2, H * 0.75);
+        grad.addColorStop(0, 'rgba(255, 235, 200, 0.04)');
+        grad.addColorStop(1, 'rgba(20, 15, 10, 0.38)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Render atmospheric weather/magic particles
+        particles.forEach(p => {
+          p.x += p.speedX;
+          p.y += p.speedY;
+          if (p.y > H) { p.y = -10; p.x = Math.random() * W; }
+          if (p.y < -10) { p.y = H + 10; p.x = Math.random() * W; }
+          if (p.x < 0) p.x = W;
+          if (p.x > W) p.x = 0;
+
+          ctx.save();
+          if (effectType === 'rain') {
+            ctx.strokeStyle = `rgba(220, 238, 255, ${p.alpha * 0.55})`;
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(p.x - 3, p.y + 18);
+            ctx.stroke();
+          } else if (effectType === 'fireflies') {
+            const glow = 0.4 + 0.6 * Math.sin(elapsed * 3 + p.phase);
+            ctx.fillStyle = `rgba(255, 232, 120, ${glow})`;
+            ctx.shadowColor = '#FFD54F';
+            ctx.shadowBlur = 12;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillStyle = `rgba(255, 248, 235, ${p.alpha * 0.35})`;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r * 1.4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
         });
 
-        const videoData = await videoRes.json();
-        if (!videoRes.ok) {
-          throw new Error(videoData.error?.message || 'Video generation failed (Note: Video models require a paid-tier Gemini API key).');
-        }
+        // Subtle cinematic title card fade-in at bottom
+        const titleAlpha = Math.min(1, Math.max(0, (elapsed - 0.5) / 1.5));
+        ctx.save();
+        ctx.fillStyle = `rgba(255, 250, 240, ${titleAlpha * 0.92})`;
+        ctx.font = '600 22px Fraunces, Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.shadowColor = 'rgba(0,0,0,0.75)';
+        ctx.shadowBlur = 10;
+        ctx.fillText(currentSceneTitle, W / 2, H - 54);
+        ctx.restore();
 
-        // Extract base64 MP4 from Interactions steps array
-        let videoBase64 = null;
-        for (const step of (videoData.steps || [])) {
-          for (const content of (step.content || [])) {
-            if (content.type === 'video' && content.data) {
-              videoBase64 = content.data;
-              break;
-            }
-          }
-        }
-
-        if (!videoBase64) throw new Error('Video finished without inline MP4 data.');
-
-        const videoUrl = `data:video/mp4;base64,${videoBase64}`;
-        const player = document.getElementById('storyVideoPlayer');
-        player.src = videoUrl;
-        player.classList.remove('hidden');
-        document.getElementById('videoLoader').classList.add('hidden');
-
-        const dl = document.getElementById('downloadVideoLink');
-        dl.href = videoUrl;
-        dl.classList.remove('hidden');
-
-      } catch (err) {
-        document.getElementById('videoLoader').classList.add('hidden');
-        const errBox = document.getElementById('videoErrorBox');
-        errBox.textContent = `Heads up: ${err.message} — Your 9:16 keyframe and director prompts on Step 3 are ready to showcase!`;
-        errBox.classList.remove('hidden');
+        animationFrameId = requestAnimationFrame(renderFrame);
       }
+
+      animationFrameId = requestAnimationFrame(renderFrame);
+    }
+
+    function copyMotionPrompt() {
+      const promptText = document.getElementById('videoPromptBox').value;
+      navigator.clipboard.writeText(promptText);
+      const btn = document.getElementById('copyPromptBtn');
+      btn.textContent = 'Copied!';
+      setTimeout(() => { btn.textContent = 'Copy Prompt for Flow'; }, 2000);
     }
 
     function resetApp() {
+      if (animationFrameId) cancelAnimationFrame(animationFrameId);
       selectedArchetype = null;
-      generatedImageBase64 = null;
       goToStep(1);
     }
   </script>
