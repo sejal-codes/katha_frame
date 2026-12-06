@@ -55,7 +55,7 @@
     <section id="step-1" class="space-y-6">
       <div class="text-center max-w-xl mx-auto space-y-2">
         <h1 class="text-3xl sm:text-4xl font-bold text-[#231F1C]">What kind of story are we directing today?</h1>
-        <p class="text-sm text-[#6B6056]">Select a visual world below. Every detail you enter will be painted across a 3-scene 9:16 storyboard and brought to life with voiceover narration and ambient sound.</p>
+        <p class="text-sm text-[#6B6056]">Select a visual world below. Every detail you enter will be painted into a 9:16 keyframe and directed across a 3-act film with voiceover narration and ambient sound.</p>
       </div>
       <div id="archetypeGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-2"></div>
     </section>
@@ -79,7 +79,7 @@
           </button>
           <button type="button" onclick="generateStoryboard()"
             class="px-6 py-3 rounded-xl bg-[#3D6B52] hover:bg-[#2F5540] text-white font-semibold text-sm shadow-sm transition">
-            Generate 3-Scene Storyboard →
+            Generate 3-Act Storyboard →
           </button>
         </div>
       </div>
@@ -99,21 +99,34 @@
             </button>
             <button id="animateBtn" onclick="playStoryFilm()" disabled
               class="px-6 py-3 rounded-xl bg-[#C85A32] hover:bg-[#AD4A26] disabled:opacity-40 text-white font-semibold text-sm shadow-sm transition">
-              Play Narrated 3-Scene Film →
+              Play Narrated 3-Act Film →
             </button>
           </div>
         </div>
 
         <div id="step3StatusBanner" class="text-xs font-medium text-[#5C5248] bg-[#FAF6F0] px-4 py-3 rounded-xl border border-[#E6DDD0]">
-          Gemini is locking in your visual details across 3 acts...
+          Gemini is scripting your 3-act narrative with all visual & voiceover details...
         </div>
 
-        <!-- 3 Scene Cards -->
-        <div id="scenesGrid" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
+        <!-- Master 9:16 Artwork + 3-Act Script Breakdown -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+          <div class="md:col-span-5 bg-[#FAF6F0] border border-[#E5DDD0] rounded-2xl p-3.5 space-y-2.5">
+            <div class="aspect-[9/16] w-full rounded-xl overflow-hidden bg-[#EFE8DC] relative flex items-center justify-center">
+              <img id="masterKeyframeImg" crossorigin="anonymous" class="w-full h-full object-cover hidden" alt="Master Story Frame" />
+              <div id="masterLoader" class="text-center p-6 space-y-2">
+                <div class="w-8 h-8 border-2 border-[#3D6B52] border-t-transparent rounded-full animate-spin mx-auto"></div>
+                <p class="text-xs font-medium text-[#5C5248]" id="loaderLabel">Painting master 9:16 keyframe...</p>
+              </div>
+            </div>
+            <p class="text-[11px] text-center text-[#7A6F64]">9:16 Master Artwork • Multi-Camera Directed</p>
+          </div>
+
+          <div id="actsList" class="md:col-span-7 space-y-4"></div>
+        </div>
       </div>
     </section>
 
-    <!-- STEP 4: Final 3-Scene Cinematic Film with Voiceover -->
+    <!-- STEP 4: Final 3-Act Cinematic Film with Voiceover -->
     <section id="step-4" class="hidden max-w-md mx-auto">
       <div class="bg-white border border-[#E5DDD0] rounded-2xl p-5 shadow-sm space-y-4 text-center">
         <div class="flex items-center justify-between">
@@ -236,8 +249,8 @@
     ];
 
     let selectedArchetype = null;
-    let storyScenes = [];
-    let currentSceneTitle = 'Untitled Story';
+    let storyData = null;
+    let masterImgEl = null;
     let animationFrameId = null;
     let audioCtx = null;
     let ambientNodes = [];
@@ -312,7 +325,7 @@
       return key;
     }
 
-    // STEP 3: Script 3-Act Story preserving EVERY minute user detail + Generate 3 Distinct Frames
+    // STEP 3: Script 3-Act Story + Generate 1 Clean Master 9:16 Keyframe (zero rate-limit collisions)
     async function generateStoryboard() {
       const apiKey = getApiKey();
       const charDetails = document.getElementById('ans-0').value.trim() || selectedArchetype.questions[0].placeholder;
@@ -320,11 +333,15 @@
       const voiceDetails = document.getElementById('ans-2').value.trim() || selectedArchetype.questions[2].placeholder;
 
       goToStep(3);
-      storyScenes = [];
+      storyData = null;
+      masterImgEl = null;
       document.getElementById('animateBtn').disabled = true;
-      document.getElementById('scenesGrid').innerHTML = '';
+      document.getElementById('masterKeyframeImg').classList.add('hidden');
+      document.getElementById('masterLoader').classList.remove('hidden');
+      document.getElementById('actsList').innerHTML = '';
+
       const statusBanner = document.getElementById('step3StatusBanner');
-      statusBanner.textContent = 'Step 1/2: Gemini is scripting your 3-act story with every visual & voiceover detail...';
+      statusBanner.textContent = 'Step 1/2: Gemini is scripting your 3-act narrative & locking in every visual detail...';
 
       try {
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`, {
@@ -333,22 +350,23 @@
           body: JSON.stringify({
             contents: [{
               parts: [{
-                text: `You are an acclaimed anime film director creating a 3-shot short film in a lush Studio Ghibli-inspired Indian aesthetic.
+                text: `You are an acclaimed anime film director creating a 3-act short film in a lush Studio Ghibli-inspired Indian aesthetic.
 
-CRITICAL INSTRUCTION: You MUST preserve and explicitly include EVERY SINGLE MINUTE VISUAL DETAIL specified by the user below (every piece of clothing, color, accessory, prop, food item, lighting source, and background element) inside the visual prompts so nothing the user asked for is omitted.
+CRITICAL INSTRUCTION: You MUST explicitly preserve EVERY SINGLE MINUTE VISUAL DETAIL specified by the user below (every piece of clothing, color, accessory, prop, food item, lighting source, and background element) inside "master_image_prompt".
 
 Story World: ${selectedArchetype.title}
-Character & Props (MUST include all details): ${charDetails}
-Setting, Lighting & Background (MUST include all details): ${envDetails}
+Character & Props: ${charDetails}
+Setting, Lighting & Background: ${envDetails}
 User's Voiceover / Audio Request: ${voiceDetails}
 
 Return a JSON object with:
 1. "title": A poetic 3-5 word film title.
 2. "use_voiceover": Boolean (true if user wants narration/voice/dialogue, false ONLY if user explicitly asked for pure silence/no voice).
-3. "scenes": An array of exactly 3 sequential scenes (Act I: Establishing the World & Character, Act II: Close-up Action & Sensory Detail, Act III: Emotional Warm Resolution). Each item must have:
+3. "master_image_prompt": A hyper-detailed Studio Ghibli hand-painted anime keyframe prompt (9:16 vertical, rich textures, warm cinematic rim lighting) explicitly naming ALL of the user's character details, outfit, props, and setting elements in one cohesive composition. No text or watermarks in the image.
+4. "acts": An array of exactly 3 sequential story beats (Act I: Establishing the World, Act II: Intimate Sensory Focus, Act III: Emotional Resolution). Each item must have:
    - "act": e.g., "Act I — Evening Shelter"
-   - "voiceover_line": A natural, expressive 1-sentence spoken narration or dialogue line (12–18 words) that matches the user's voice/story request and advances the narrative.
-   - "visual_prompt": A hyper-detailed Studio Ghibli hand-painted anime keyframe prompt (9:16 vertical, cinematic rim lighting, rich textures) that explicitly names all of the user's character details, outfit, props, and setting elements while varying the camera framing across the 3 acts (Act 1: medium-wide shot, Act 2: intimate close-up on the action/props, Act 3: warm golden atmospheric shot). No text or watermarks in the image.`
+   - "camera_note": e.g., "Slow wide push-in establishing the rain-lit stall"
+   - "voiceover_line": An expressive, natural 1-sentence spoken narration or dialogue line (12–18 words) advancing the story.`
               }]
             }],
             generationConfig: {
@@ -358,20 +376,21 @@ Return a JSON object with:
                 properties: {
                   title: { type: 'STRING' },
                   use_voiceover: { type: 'BOOLEAN' },
-                  scenes: {
+                  master_image_prompt: { type: 'STRING' },
+                  acts: {
                     type: 'ARRAY',
                     items: {
                       type: 'OBJECT',
                       properties: {
                         act: { type: 'STRING' },
-                        voiceover_line: { type: 'STRING' },
-                        visual_prompt: { type: 'STRING' }
+                        camera_note: { type: 'STRING' },
+                        voiceover_line: { type: 'STRING' }
                       },
-                      required: ['act', 'voiceover_line', 'visual_prompt']
+                      required: ['act', 'camera_note', 'voiceover_line']
                     }
                   }
                 },
-                required: ['title', 'use_voiceover', 'scenes']
+                required: ['title', 'use_voiceover', 'master_image_prompt', 'acts']
               }
             }
           })
@@ -380,75 +399,70 @@ Return a JSON object with:
         const data = await res.json();
         if (!res.ok) throw new Error(data.error?.message || 'Story scripting failed');
 
-        const script = JSON.parse(data.candidates[0].content.parts[0].text);
-        currentSceneTitle = script.title;
-        document.getElementById('storyTitleDisplay').textContent = script.title;
-        document.getElementById('finalTitleDisplay').textContent = script.title;
+        storyData = JSON.parse(data.candidates[0].content.parts[0].text);
+        document.getElementById('storyTitleDisplay').textContent = storyData.title;
+        document.getElementById('finalTitleDisplay').textContent = storyData.title;
 
-        const scenesGrid = document.getElementById('scenesGrid');
-        scenesGrid.innerHTML = script.scenes.map((sc, i) => `
-          <div class="bg-[#FAF6F0] border border-[#E5DDD0] rounded-xl p-3.5 space-y-3 flex flex-col">
-            <div class="aspect-[9/16] w-full rounded-lg overflow-hidden bg-[#EFE8DC] relative flex items-center justify-center">
-              <img id="scene-img-${i}" crossorigin="anonymous" class="w-full h-full object-cover hidden" />
-              <div id="scene-loader-${i}" class="text-center p-4 space-y-2">
-                <div class="w-6 h-6 border-2 border-[#3D6B52] border-t-transparent rounded-full animate-spin mx-auto"></div>
-                <p class="text-[11px] text-[#6B6056]">Painting Scene ${i + 1}...</p>
-              </div>
+        // Render 3-Act Script Cards
+        document.getElementById('actsList').innerHTML = storyData.acts.map((a, idx) => `
+          <div class="bg-[#FAF6F0] border border-[#E5DDD0] rounded-xl p-4 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#3D6B52]">${a.act}</span>
+              <span class="text-[11px] text-[#7A6F64]">Camera ${idx + 1}: ${a.camera_note}</span>
             </div>
-            <div class="space-y-1.5 flex-1">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-[#3D6B52]">${sc.act}</span>
-              <p class="text-xs font-medium text-[#2C2621] leading-snug">🎙️ "${sc.voiceover_line}"</p>
-              <p class="text-[10px] text-[#7A6F64] line-clamp-3">${sc.visual_prompt}</p>
-            </div>
+            <p class="text-sm font-medium text-[#2C2621] leading-snug">🎙️ "${a.voiceover_line}"</p>
           </div>
-        `).join('');
+        `).join('') + `
+          <div class="bg-white border border-[#E5DDD0] rounded-xl p-3.5 space-y-1">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-[#7A6F64]">Master Visual Prompt Sent to Renderer</span>
+            <p class="text-xs text-[#5C5248] leading-relaxed">${storyData.master_image_prompt}</p>
+          </div>
+        `;
 
-        statusBanner.textContent = 'Step 2/2: Painting all 3 high-detail 9:16 scenes...';
+        statusBanner.textContent = 'Step 2/2: Painting your high-detail 9:16 master keyframe (1 request so no rate-limit issues)...';
 
-        await Promise.all(script.scenes.map(async (sc, i) => {
-          // Keep full rich prompt (up to 900 chars) so minute visual details stay intact
-          const fullPrompt = encodeURIComponent(`Studio Ghibli anime film still, lush hand-painted background, cinematic lighting, ${sc.visual_prompt}`.slice(0, 950));
-          const url = `https://image.pollinations.ai/prompt/${fullPrompt}?width=720&height=1280&model=flux&nologo=true&seed=${2026 + i * 113 + Math.floor(Math.random() * 400)}`;
-          const imgEl = document.getElementById(`scene-img-${i}`);
-          await new Promise((resolve, reject) => {
-            imgEl.onload = resolve;
-            imgEl.onerror = () => reject(new Error(`Scene ${i + 1} image failed to load—click Generate again.`));
-            imgEl.src = url;
-          });
-          imgEl.classList.remove('hidden');
-          document.getElementById(`scene-loader-${i}`).classList.add('hidden');
-          storyScenes[i] = { ...sc, use_voiceover: script.use_voiceover, imgElement: imgEl };
-        }));
+        // Generate 1 single high-detail 9:16 master image
+        const encoded = encodeURIComponent(`Studio Ghibli anime film still, lush hand-painted background, cinematic lighting, ${storyData.master_image_prompt}`.slice(0, 950));
+        const url = `https://image.pollinations.ai/prompt/${encoded}?width=720&height=1280&model=flux&nologo=true&seed=${Math.floor(Math.random() * 999999)}`;
 
-        statusBanner.textContent = 'All 3 scenes painted! Click "Play Narrated 3-Scene Film" to watch with voiceover & ambient audio.';
+        const imgEl = document.getElementById('masterKeyframeImg');
+        await new Promise((resolve, reject) => {
+          imgEl.onload = resolve;
+          imgEl.onerror = () => reject(new Error('Image service busy—wait 10 seconds and click Generate again.'));
+          imgEl.src = url;
+        });
+
+        masterImgEl = imgEl;
+        imgEl.classList.remove('hidden');
+        document.getElementById('masterLoader').classList.add('hidden');
+        statusBanner.textContent = 'Ready! Click "Play Narrated 3-Act Film" to watch your multi-camera story with voiceover & ambient audio.';
         document.getElementById('animateBtn').disabled = false;
 
       } catch (err) {
         statusBanner.textContent = `Error: ${err.message}`;
+        document.getElementById('loaderLabel').textContent = 'Generation paused';
       }
     }
 
-    // Procedural Ambient Soundscape (Soft Rain / Warm Cinema Pad) via Web Audio API
+    // Procedural Ambient Soundscape (Soft Rain / Warm Cinema Pad)
     function startAmbientAudio(type) {
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         if (audioCtx.state === 'suspended') audioCtx.resume();
 
-        // Warm low ambient chord pad
         const freqs = type === 'rain' ? [174.61, 220.0, 261.63] : [196.0, 246.94, 293.66];
         freqs.forEach(f => {
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
           osc.type = 'sine';
           osc.frequency.value = f;
-          gain.gain.value = 0.025;
+          gain.gain.value = 0.024;
           osc.connect(gain);
           gain.connect(audioCtx.destination);
           osc.start();
           ambientNodes.push(osc);
         });
 
-        // Soft filtered rain texture if monsoon archetype
         if (type === 'rain') {
           const bufferSize = audioCtx.sampleRate * 2;
           const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
@@ -475,7 +489,6 @@ Return a JSON object with:
       } catch (e) {}
     }
 
-    // Speak each scene's narration aloud cleanly
     function speakLine(text) {
       if (!('speechSynthesis' in window)) return;
       window.speechSynthesis.cancel();
@@ -489,9 +502,9 @@ Return a JSON object with:
       window.speechSynthesis.speak(utter);
     }
 
-    // STEP 4: Multi-Scene Cinematic Film Player with Synced Voiceover + Subtitles
+    // STEP 4: Multi-Camera 3-Act Film Player with Synced Voiceover + Subtitles
     function playStoryFilm() {
-      if (storyScenes.length < 3) return;
+      if (!storyData || !masterImgEl) return;
       goToStep(4);
 
       const canvas = document.getElementById('storyCanvas');
@@ -499,18 +512,17 @@ Return a JSON object with:
       const audioBadge = document.getElementById('audioStatusBadge');
       dlLink.classList.add('hidden');
 
-      const useVoice = storyScenes[0].use_voiceover !== false;
+      const useVoice = storyData.use_voiceover !== false;
       audioBadge.textContent = useVoice ? '🎙️ Voiceover + Ambient Audio' : '🎵 Ambient Soundscape';
-
       startAmbientAudio(selectedArchetype?.ambience || 'warm');
 
       const ctx = canvas.getContext('2d');
       const W = canvas.width;
       const H = canvas.height;
-      const SCENE_DURATION = 5.5; // 5.5s per act so voiceover finishes comfortably (16.5s total)
-      const TOTAL_DURATION = SCENE_DURATION * storyScenes.length;
+      const ACT_DURATION = 5.5;
+      const TOTAL_DURATION = ACT_DURATION * storyData.acts.length;
 
-      // Record downloadable video
+      // Record downloadable WebM video
       const chunks = [];
       try {
         const stream = canvas.captureStream(30);
@@ -525,7 +537,14 @@ Return a JSON object with:
         setTimeout(() => { if (recorder.state === 'recording') recorder.stop(); }, TOTAL_DURATION * 1000);
       } catch (e) {}
 
-      let lastSpokenScene = -1;
+      // 3 distinct camera framings across the 3 acts (Establishing -> Close-up Detail -> Warm Golden Pull-back)
+      const cameraMoves = [
+        { startScale: 1.02, endScale: 1.14, startX: 0.5, endX: 0.45, startY: 0.45, endY: 0.42 },
+        { startScale: 1.28, endScale: 1.38, startX: 0.52, endX: 0.48, startY: 0.55, endY: 0.52 },
+        { startScale: 1.18, endScale: 1.02, startX: 0.48, endX: 0.5, startY: 0.48, endY: 0.5 }
+      ];
+
+      let lastSpokenAct = -1;
       const startTime = performance.now();
 
       function wrapText(text, maxWidth) {
@@ -548,37 +567,37 @@ Return a JSON object with:
       function render(now) {
         const elapsedTotal = (now - startTime) / 1000;
         const loopElapsed = elapsedTotal % TOTAL_DURATION;
-        const sceneIdx = Math.floor(loopElapsed / SCENE_DURATION);
-        const sceneTime = loopElapsed % SCENE_DURATION;
-        const currentScene = storyScenes[sceneIdx];
-        const nextScene = storyScenes[(sceneIdx + 1) % storyScenes.length];
+        const actIdx = Math.floor(loopElapsed / ACT_DURATION);
+        const actTime = loopElapsed % ACT_DURATION;
+        const currentAct = storyData.acts[actIdx];
+        const cam = cameraMoves[actIdx] || cameraMoves[0];
 
-        // Trigger voiceover once per scene during first playthrough
-        if (elapsedTotal < TOTAL_DURATION && sceneIdx !== lastSpokenScene) {
-          lastSpokenScene = sceneIdx;
-          if (useVoice) speakLine(currentScene.voiceover_line);
+        if (elapsedTotal < TOTAL_DURATION && actIdx !== lastSpokenAct) {
+          lastSpokenAct = actIdx;
+          if (useVoice) speakLine(currentAct.voiceover_line);
         }
+
+        const t = actTime / ACT_DURATION;
+        const scale = cam.startScale + (cam.endScale - cam.startScale) * t;
+        const focusX = cam.startX + (cam.endX - cam.startX) * t;
+        const focusY = cam.startY + (cam.endY - cam.startY) * t;
+
+        const drawW = W * scale;
+        const drawH = H * scale;
+        const offsetX = -(drawW - W) * focusX;
+        const offsetY = -(drawH - H) * focusY;
 
         ctx.clearRect(0, 0, W, H);
+        ctx.drawImage(masterImgEl, offsetX, offsetY, drawW, drawH);
 
-        // Smooth directional camera movement
-        const progress = sceneTime / SCENE_DURATION;
-        const scale = 1.03 + progress * 0.09;
-        const panX = sceneIdx % 2 === 0 ? -progress * 28 : -(28 - progress * 28);
-        const panY = -18 - progress * 12;
-        ctx.drawImage(currentScene.imgElement, panX, panY, W * scale, H * scale);
-
-        // Smooth 0.8s crossfade to next scene
-        if (sceneTime > SCENE_DURATION - 0.8) {
-          const fadeAlpha = (sceneTime - (SCENE_DURATION - 0.8)) / 0.8;
-          ctx.save();
-          ctx.globalAlpha = fadeAlpha;
-          ctx.drawImage(nextScene.imgElement, 0, -18, W * 1.03, H * 1.03);
-          ctx.restore();
+        // Smooth cross-dissolve flash between camera cuts
+        if (actTime < 0.45) {
+          ctx.fillStyle = `rgba(20, 16, 12, ${1 - actTime / 0.45})`;
+          ctx.fillRect(0, 0, W, H);
         }
 
-        // Subtle warm cinema letterbox & bottom gradient
-        ctx.fillStyle = 'rgba(12, 10, 9, 0.85)';
+        // Cinema letterbox bars & bottom gradient
+        ctx.fillStyle = 'rgba(12, 10, 9, 0.9)';
         ctx.fillRect(0, 0, W, 34);
         ctx.fillRect(0, H - 34, W, 34);
 
@@ -588,16 +607,16 @@ Return a JSON object with:
         ctx.fillStyle = grad;
         ctx.fillRect(0, H * 0.56, W, H * 0.44 - 34);
 
-        // Act Title + Narration Subtitle
+        // Act badge + Narration Subtitles
         ctx.save();
         ctx.textAlign = 'center';
         ctx.fillStyle = '#E8C58E';
         ctx.font = '600 12px "Plus Jakarta Sans", sans-serif';
-        ctx.fillText(currentScene.act.toUpperCase(), W / 2, H - 148);
+        ctx.fillText(currentAct.act.toUpperCase(), W / 2, H - 148);
 
         ctx.fillStyle = '#FAF6F0';
         ctx.font = '500 19px Fraunces, Georgia, serif';
-        const lines = wrapText(currentScene.voiceover_line, W - 64);
+        const lines = wrapText(currentAct.voiceover_line, W - 64);
         lines.forEach((ln, idx) => {
           ctx.fillText(ln, W / 2, H - 116 + idx * 26);
         });
@@ -613,7 +632,8 @@ Return a JSON object with:
       if (animationFrameId) cancelAnimationFrame(animationFrameId);
       stopAllAudio();
       selectedArchetype = null;
-      storyScenes = [];
+      storyData = null;
+      masterImgEl = null;
       goToStep(1);
     }
   </script>
