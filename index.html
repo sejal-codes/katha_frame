@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ghibli Story Studio — AI Storyboard & Video Generator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap');
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #FAF6F0; color: #2C2621; }
+    h1, h2, .serif { font-family: 'Fraunces', serif; }
+    .card-hover { transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
+    .card-hover:hover { transform: translateY(-4px); box-shadow: 0 14px 30px -10px rgba(74, 58, 43, 0.14); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation & API Key Input -->
+  <header class="border-b border-[#E6DDD0] bg-[#FDFBF7]/90 backdrop-blur sticky top-0 z-20">
+    <div class="max-w-5xl mx-auto px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="w-8 h-8 rounded-xl bg-[#3D6B52] text-white flex items-center justify-center font-bold serif text-lg">G</span>
+        <div>
+          <span class="serif font-bold text-lg tracking-tight text-[#2C2621]">KathaFrame</span>
+          <span class="text-xs ml-2 px-2 py-0.5 rounded-full bg-[#E8EFEA] text-[#2F5741] font-medium">Gemini Story Engine</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <input id="apiKeyInput" type="password" placeholder="Paste Gemini API Key (AIza...)"
+          class="text-xs px-3 py-2 rounded-lg border border-[#D8CEC0] bg-white w-60 focus:outline-none focus:border-[#3D6B52]" />
+        <button onclick="resetApp()" class="text-xs px-3 py-2 rounded-lg border border-[#D8CEC0] hover:bg-[#F2ECE1] font-medium">
+          Start Over
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Progress Stepper -->
+  <div class="max-w-3xl mx-auto w-full px-5 pt-6">
+    <div class="flex items-center justify-between text-xs font-medium text-[#7A6F64]">
+      <span id="pill-1" class="px-3 py-1 rounded-full bg-[#3D6B52] text-white">1. Choose Vibe</span>
+      <div class="h-px bg-[#DFD5C7] flex-1 mx-2"></div>
+      <span id="pill-2" class="px-3 py-1 rounded-full bg-[#EFE8DC]">2. Story Details</span>
+      <div class="h-px bg-[#DFD5C7] flex-1 mx-2"></div>
+      <span id="pill-3" class="px-3 py-1 rounded-full bg-[#EFE8DC]">3. Keyframe & Prompt</span>
+      <div class="h-px bg-[#DFD5C7] flex-1 mx-2"></div>
+      <span id="pill-4" class="px-3 py-1 rounded-full bg-[#EFE8DC]">4. Story Video</span>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="max-w-5xl mx-auto w-full px-5 py-8 flex-1">
+
+    <!-- STEP 1: Story Archetype Boxes -->
+    <section id="step-1" class="space-y-6">
+      <div class="text-center max-w-xl mx-auto space-y-2">
+        <h1 class="text-3xl sm:text-4xl font-bold text-[#231F1C]">What kind of story are we directing today?</h1>
+        <p class="text-sm text-[#6B6056]">Select a visual world below. Gemini will interview you about your scene, illustrate a 9:16 keyframe, and animate it into a story clip.</p>
+      </div>
+
+      <div id="archetypeGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-2"></div>
+    </section>
+
+    <!-- STEP 2: Guided Micro-Interview -->
+    <section id="step-2" class="hidden max-w-2xl mx-auto space-y-6">
+      <div class="bg-white border border-[#E5DDD0] rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
+        <div class="flex items-center justify-between border-b border-[#EFE8DC] pb-4">
+          <div>
+            <span id="selectedBadge" class="text-xs font-semibold uppercase tracking-wider text-[#3D6B52]"></span>
+            <h2 class="text-2xl font-bold mt-1">Shape your scene</h2>
+          </div>
+          <button onclick="goToStep(1)" class="text-xs text-[#6B6056] underline hover:text-[#2C2621]">Change world</button>
+        </div>
+
+        <div id="questionsContainer" class="space-y-5"></div>
+
+        <div class="pt-2 flex items-center justify-between gap-3">
+          <button type="button" onclick="fillDemoAnswers()" class="text-xs px-3.5 py-2.5 rounded-xl bg-[#F4EFE6] hover:bg-[#EAE1D3] text-[#4E443B] font-medium">
+            Auto-fill example answers
+          </button>
+          <button type="button" onclick="generateStoryboard()"
+            class="px-6 py-3 rounded-xl bg-[#3D6B52] hover:bg-[#2F5540] text-white font-semibold text-sm shadow-sm transition">
+            Craft Prompt & Generate Frame →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 3: Generated Prompt + Keyframe Image -->
+    <section id="step-3" class="hidden max-w-4xl mx-auto">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+        
+        <!-- Left: 9:16 Keyframe Display -->
+        <div class="md:col-span-5 bg-white border border-[#E5DDD0] rounded-2xl p-4 shadow-sm">
+          <div class="aspect-[9/16] w-full rounded-xl overflow-hidden bg-[#EFE8DC] relative flex items-center justify-center">
+            <img id="keyframeImg" class="w-full h-full object-cover hidden" alt="Generated Story Keyframe" />
+            <div id="imageLoader" class="text-center p-6 space-y-2">
+              <div class="w-8 h-8 border-2 border-[#3D6B52] border-t-transparent rounded-full animate-spin mx-auto"></div>
+              <p class="text-xs font-medium text-[#5C5248]" id="step3StatusText">Gemini is writing director prompts...</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Director's Prompt Breakdown & Animate CTA -->
+        <div class="md:col-span-7 bg-white border border-[#E5DDD0] rounded-2xl p-6 shadow-sm space-y-5">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-[#3D6B52]">Director's Blueprint</span>
+            <h2 class="text-2xl font-bold mt-1" id="storyTitleDisplay">Untitled Scene</h2>
+          </div>
+
+          <div class="space-y-2">
+            <label class="text-xs font-semibold text-[#5C5248] uppercase">1. Keyframe Visual Prompt (9:16)</label>
+            <textarea id="imagePromptBox" rows="4"
+              class="w-full text-xs leading-relaxed p-3 rounded-xl bg-[#FAF6F0] border border-[#E2D9CB] focus:outline-none"></textarea>
+          </div>
+
+          <div class="space-y-2">
+            <label class="text-xs font-semibold text-[#5C5248] uppercase">2. Motion & Spatial Audio Prompt</label>
+            <textarea id="videoPromptBox" rows="4"
+              class="w-full text-xs leading-relaxed p-3 rounded-xl bg-[#FAF6F0] border border-[#E2D9CB] focus:outline-none"></textarea>
+          </div>
+
+          <div class="pt-2 flex flex-wrap items-center justify-between gap-3">
+            <button onclick="goToStep(2)" class="text-xs px-4 py-2.5 rounded-xl border border-[#D8CEC0] hover:bg-[#F5EFE6]">
+              ← Edit Answers
+            </button>
+            <button id="animateBtn" onclick="animateVideo()" disabled
+              class="px-6 py-3 rounded-xl bg-[#C85A32] hover:bg-[#AD4A26] disabled:opacity-40 text-white font-semibold text-sm shadow-sm transition">
+              Animate Frame into Story Video
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- STEP 4: Final Story Video -->
+    <section id="step-4" class="hidden max-w-md mx-auto">
+      <div class="bg-white border border-[#E5DDD0] rounded-2xl p-5 shadow-sm space-y-4 text-center">
+        <span class="text-xs font-semibold uppercase tracking-wider text-[#C85A32]">Final Cut • 9:16 Vertical</span>
+        <h2 class="text-2xl font-bold" id="finalTitleDisplay">Your Story Clip</h2>
+
+        <div class="aspect-[9/16] w-full rounded-xl overflow-hidden bg-[#1D1A17] relative flex items-center justify-center">
+          <video id="storyVideoPlayer" controls autoplay loop playsinline class="w-full h-full object-cover hidden"></video>
+          <div id="videoLoader" class="text-center p-6 space-y-3 text-[#FAF6F0]">
+            <div class="w-9 h-9 border-2 border-[#E07A5F] border-t-transparent rounded-full animate-spin mx-auto"></div>
+            <p class="text-sm font-medium">Rendering motion & audio with Gemini Omni...</p>
+            <p class="text-xs text-[#B5AAA0]">This usually takes 20–45 seconds.</p>
+          </div>
+        </div>
+
+        <p id="videoErrorBox" class="hidden text-xs text-left p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900"></p>
+
+        <div class="flex justify-center gap-3 pt-1">
+          <button onclick="goToStep(3)" class="text-xs px-4 py-2.5 rounded-xl border border-[#D8CEC0] hover:bg-[#F5EFE6]">
+            ← Back to Frame
+          </button>
+          <a id="downloadVideoLink" download="ghibli-story.mp4"
+            class="hidden text-xs px-5 py-2.5 rounded-xl bg-[#3D6B52] text-white font-semibold hover:bg-[#2F5540]">
+            Download MP4
+          </a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // 1. Story Archetypes & Tailored Questions
+    const ARCHETYPES = [
+      {
+        id: 'monsoon-chai',
+        title: 'Monsoon Chai & Slice-of-Life',
+        tag: 'Cozy Rain • Bengaluru Streets',
+        desc: 'Warm tungsten bulbs glowing against rain-soaked blue shutters, steaming steel tumblers, and quiet evening shelter.',
+        accent: 'bg-[#E6EFEA] text-[#2B543E]',
+        questions: [
+          { q: 'Who is taking shelter from the rain, and what are they wearing?', placeholder: 'e.g., A tired engineering student in an oversized olive jacket holding a damp notebook' },
+          { q: 'What small comforting detail happens at the stall?', placeholder: 'e.g., The chaiwala pours hot ginger tea from a height into a glass tumbler, steam rising' },
+          { q: 'What audio vibe do you want? (ASMR rain/clinks or a short spoken line?)', placeholder: 'e.g., Heavy rain on a tin roof, gentle glass clink, and soft warm silence' }
+        ]
+      },
+      {
+        id: 'kitchen-asmr',
+        title: 'Grandmother’s Courtyard Kitchen',
+        tag: 'Golden Dusk • Food ASMR',
+        desc: '3D hand-painted textures of brass vessels, crackling mustard seeds, rising steam, and golden late-afternoon sunbeams.',
+        accent: 'bg-[#F9EBE2] text-[#9E4322]',
+        questions: [
+          { q: 'Who is cooking, and what does the kitchen look like?', placeholder: 'e.g., An elderly grandmother with silver hair in a sunlit terracotta courtyard kitchen' },
+          { q: 'What dish is being prepared right now?', placeholder: 'e.g., Flipping a golden ghee-roasted masala dosa on a cast-iron tawa' },
+          { q: 'What sensory sounds should stand out?', placeholder: 'e.g., Crisp sizzle of batter hitting hot iron, distant temple bells, chirping sparrows' }
+        ]
+      },
+      {
+        id: 'campus-dusk',
+        title: 'Late-Night Campus & Digicam Nostalgia',
+        tag: 'Warm Amber • Friendship',
+        desc: 'Soft Y2K digicam glow, empty college corridors after a hackathon, shared headphones, and quiet ambition.',
+        accent: 'bg-[#EAEAF6] text-[#3B3C7A]',
+        questions: [
+          { q: 'Who is in the scene, and where on campus are they?', placeholder: 'e.g., Two best friends sitting on the rooftop steps overlooking glowing city lights' },
+          { q: 'What are they doing in this quiet moment?', placeholder: 'e.g., Sharing a packet of biscuits and sketching an app idea in a spiral notebook' },
+          { q: 'Should there be a short line of dialogue or pure ambient night breeze?', placeholder: 'e.g., Soft wind rustling neem leaves and a hopeful line: "We actually built it."' }
+        ]
+      },
+      {
+        id: 'village-magic',
+        title: 'Quiet Village Twilight & Everyday Magic',
+        tag: 'Fireflies • Studio Wonder',
+        desc: 'Lush emerald paddy fields at blue hour, swaying banyan leaves, glowing fireflies, and gentle childhood wonder.',
+        accent: 'bg-[#E5F0EC] text-[#24594B]',
+        questions: [
+          { q: 'Who is walking along the village path?', placeholder: 'e.g., A young girl carrying a glowing brass lantern beside a misty pond' },
+          { q: 'What subtle magical moment unfolds?', placeholder: 'e.g., Dozens of golden fireflies lift off from the tall grass and swirl around her' },
+          { q: 'What sounds complete the atmosphere?', placeholder: 'e.g., Gentle evening crickets, soft footsteps on damp earth, distant flute melody' }
+        ]
+      }
+    ];
+
+    let selectedArchetype = null;
+    let generatedImageBase64 = null;
+
+    // Render Archetype Cards on Load
+    const grid = document.getElementById('archetypeGrid');
+    ARCHETYPES.forEach(item => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'text-left bg-white border border-[#E5DDD0] rounded-2xl p-6 card-hover flex flex-col justify-between space-y-4';
+      card.innerHTML = `
+        <div class="space-y-2.5">
+          <span class="inline-block text-xs font-semibold px-2.5 py-1 rounded-full ${item.accent}">${item.tag}</span>
+          <h3 class="serif text-xl font-bold text-[#231F1C]">${item.title}</h3>
+          <p class="text-xs leading-relaxed text-[#6B6056]">${item.desc}</p>
+        </div>
+        <div class="text-xs font-semibold text-[#3D6B52] pt-1">Select this world →</div>
+      `;
+      card.onclick = () => selectArchetype(item);
+      grid.appendChild(card);
+    });
+
+    function selectArchetype(item) {
+      selectedArchetype = item;
+      document.getElementById('selectedBadge').textContent = item.title;
+      const container = document.getElementById('questionsContainer');
+      container.innerHTML = item.questions.map((qObj, idx) => `
+        <div class="space-y-1.5">
+          <label class="block text-sm font-semibold text-[#2C2621]">${idx + 1}. ${qObj.q}</label>
+          <input id="ans-${idx}" type="text" placeholder="${qObj.placeholder}"
+            class="w-full text-sm px-3.5 py-2.5 rounded-xl border border-[#D8CEC0] bg-[#FAF6F0] focus:bg-white focus:outline-none focus:border-[#3D6B52]" />
+        </div>
+      `).join('');
+      goToStep(2);
+    }
+
+    function fillDemoAnswers() {
+      if (!selectedArchetype) return;
+      selectedArchetype.questions.forEach((qObj, idx) => {
+        document.getElementById(`ans-${idx}`).value = qObj.placeholder.replace(/^e\.g\.,\s*/i, '');
+      });
+    }
+
+    function goToStep(stepNum) {
+      [1, 2, 3, 4].forEach(n => {
+        document.getElementById(`step-${n}`).classList.toggle('hidden', n !== stepNum);
+        const pill = document.getElementById(`pill-${n}`);
+        pill.className = n <= stepNum
+          ? 'px-3 py-1 rounded-full bg-[#3D6B52] text-white'
+          : 'px-3 py-1 rounded-full bg-[#EFE8DC]';
+      });
+    }
+
+    function getApiKey() {
+      const key = document.getElementById('apiKeyInput').value.trim();
+      if (!key) {
+        alert('Please paste your Gemini API key in the top-right box first!');
+        throw new Error('Missing API key');
+      }
+      return key;
+    }
+
+    // STEP 3: Chain Text Prompt Architect + 9:16 Keyframe Image Generation
+    async function generateStoryboard() {
+      const apiKey = getApiKey();
+      const answers = selectedArchetype.questions.map((qObj, idx) => {
+        const val = document.getElementById(`ans-${idx}`).value.trim() || qObj.placeholder;
+        return `Q: ${qObj.q}\nA: ${val}`;
+      }).join('\n\n');
+
+      goToStep(3);
+      document.getElementById('keyframeImg').classList.add('hidden');
+      document.getElementById('imageLoader').classList.remove('hidden');
+      document.getElementById('animateBtn').disabled = true;
+      document.getElementById('step3StatusText').textContent = 'Gemini is crafting your cinematic prompts...';
+
+      try {
+        // Call 1: Gemini 2.5 Flash writes structured image & video prompts
+        const architectRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{
+              parts: [{
+                text: `You are an acclaimed anime film director blending Studio Ghibli warmth with authentic Indian textures.
+Story World: ${selectedArchetype.title} (${selectedArchetype.desc})
+User's Scene Inputs:
+${answers}
+
+Generate a JSON object with:
+1. "title": A poetic 3-5 word title for this scene.
+2. "image_prompt": A rich, detailed 9:16 vertical keyframe prompt specifying 3D Studio Ghibli-inspired hand-painted aesthetic, warm lighting, camera framing, Indian architectural/cultural details, and textures (no text/watermarks in image).
+3. "video_motion_prompt": A 10-second image-to-video motion & audio direction prompt describing subtle character motion, environmental physics (steam, rain, leaves, light), smooth camera movement, and rich spatial ASMR sound effects or brief natural dialogue.`
+              }]
+            }],
+            generationConfig: {
+              responseMimeType: 'application/json',
+              responseSchema: {
+                type: 'OBJECT',
+                properties: {
+                  title: { type: 'STRING' },
+                  image_prompt: { type: 'STRING' },
+                  video_motion_prompt: { type: 'STRING' }
+                },
+                required: ['title', 'image_prompt', 'video_motion_prompt']
+              }
+            }
+          })
+        });
+
+        const architectData = await architectRes.json();
+        if (!architectRes.ok) throw new Error(architectData.error?.message || 'Prompt generation failed');
+
+        const blueprint = JSON.parse(architectData.candidates[0].content.parts[0].text);
+        document.getElementById('storyTitleDisplay').textContent = blueprint.title;
+        document.getElementById('finalTitleDisplay').textContent = blueprint.title;
+        document.getElementById('imagePromptBox').value = blueprint.image_prompt;
+        document.getElementById('videoPromptBox').value = blueprint.video_motion_prompt;
+
+        // Call 2: Generate 9:16 Keyframe Image via Gemini 3.1 Flash Image (Nano Banana 2)
+        document.getElementById('step3StatusText').textContent = 'Painting your 9:16 keyframe...';
+        const imgRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image-preview:generateContent?key=${apiKey}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: blueprint.image_prompt }] }],
+            generationConfig: {
+              responseModalities: ['IMAGE'],
+              imageConfig: { aspectRatio: '9:16' }
+            }
+          })
+        });
+
+        const imgData = await imgRes.json();
+        if (!imgRes.ok) throw new Error(imgData.error?.message || 'Image generation failed');
+
+        const imagePart = imgData.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+        if (!imagePart) throw new Error('No image returned from model.');
+
+        generatedImageBase64 = imagePart.inlineData.data;
+        const mimeType = imagePart.inlineData.mimeType || 'image/png';
+
+        const imgEl = document.getElementById('keyframeImg');
+        imgEl.src = `data:${mimeType};base64,${generatedImageBase64}`;
+        imgEl.classList.remove('hidden');
+        document.getElementById('imageLoader').classList.add('hidden');
+        document.getElementById('animateBtn').disabled = false;
+
+      } catch (err) {
+        document.getElementById('step3StatusText').textContent = `Error: ${err.message}`;
+      }
+    }
+
+    // STEP 4: Image-to-Video via Gemini Omni 1.2 Flash (Interactions API)
+    async function animateVideo() {
+      const apiKey = getApiKey();
+      const motionPrompt = document.getElementById('videoPromptBox').value.trim();
+
+      goToStep(4);
+      document.getElementById('storyVideoPlayer').classList.add('hidden');
+      document.getElementById('videoLoader').classList.remove('hidden');
+      document.getElementById('videoErrorBox').classList.add('hidden');
+      document.getElementById('downloadVideoLink').classList.add('hidden');
+
+      try {
+        const videoRes = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey
+          },
+          body: JSON.stringify({
+            model: 'gemini-omni-1.2-flash',
+            input: [
+              { type: 'image', data: generatedImageBase64, mime_type: 'image/png' },
+              { type: 'text', text: motionPrompt }
+            ],
+            response_format: {
+              type: 'video',
+              aspect_ratio: '9:16',
+              duration: '8s',
+              resolution: '720p'
+            }
+          })
+        });
+
+        const videoData = await videoRes.json();
+        if (!videoRes.ok) {
+          throw new Error(videoData.error?.message || 'Video generation failed (Note: Video models require a paid-tier Gemini API key).');
+        }
+
+        // Extract base64 MP4 from Interactions steps array
+        let videoBase64 = null;
+        for (const step of (videoData.steps || [])) {
+          for (const content of (step.content || [])) {
+            if (content.type === 'video' && content.data) {
+              videoBase64 = content.data;
+              break;
+            }
+          }
+        }
+
+        if (!videoBase64) throw new Error('Video finished without inline MP4 data.');
+
+        const videoUrl = `data:video/mp4;base64,${videoBase64}`;
+        const player = document.getElementById('storyVideoPlayer');
+        player.src = videoUrl;
+        player.classList.remove('hidden');
+        document.getElementById('videoLoader').classList.add('hidden');
+
+        const dl = document.getElementById('downloadVideoLink');
+        dl.href = videoUrl;
+        dl.classList.remove('hidden');
+
+      } catch (err) {
+        document.getElementById('videoLoader').classList.add('hidden');
+        const errBox = document.getElementById('videoErrorBox');
+        errBox.textContent = `Heads up: ${err.message} — Your 9:16 keyframe and director prompts on Step 3 are ready to showcase!`;
+        errBox.classList.remove('hidden');
+      }
+    }
+
+    function resetApp() {
+      selectedArchetype = null;
+      generatedImageBase64 = null;
+      goToStep(1);
+    }
+  </script>
+</body>
+</html>
