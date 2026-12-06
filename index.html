@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ghibli Story Studio — AI Storyboard & Video Generator</title>
+  <title>KathaFrame — Cinematic AI Story & Voiceover Studio</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap');
@@ -19,10 +19,10 @@
   <header class="border-b border-[#E6DDD0] bg-[#FDFBF7]/90 backdrop-blur sticky top-0 z-20">
     <div class="max-w-5xl mx-auto px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
-        <span class="w-8 h-8 rounded-xl bg-[#3D6B52] text-white flex items-center justify-center font-bold serif text-lg">G</span>
+        <span class="w-8 h-8 rounded-xl bg-[#3D6B52] text-white flex items-center justify-center font-bold serif text-lg">K</span>
         <div>
           <span class="serif font-bold text-lg tracking-tight text-[#2C2621]">KathaFrame</span>
-          <span class="text-xs ml-2 px-2 py-0.5 rounded-full bg-[#E8EFEA] text-[#2F5741] font-medium">Gemini Story Engine</span>
+          <span class="text-xs ml-2 px-2 py-0.5 rounded-full bg-[#E8EFEA] text-[#2F5741] font-medium">3-Act Cinema & Voice Engine</span>
         </div>
       </div>
       <div class="flex items-center gap-2">
@@ -40,11 +40,11 @@
     <div class="flex items-center justify-between text-xs font-medium text-[#7A6F64]">
       <span id="pill-1" class="px-3 py-1 rounded-full bg-[#3D6B52] text-white">1. Choose Vibe</span>
       <div class="h-px bg-[#DFD5C7] flex-1 mx-2"></div>
-      <span id="pill-2" class="px-3 py-1 rounded-full bg-[#EFE8DC]">2. Story Details</span>
+      <span id="pill-2" class="px-3 py-1 rounded-full bg-[#EFE8DC]">2. Scene Details</span>
       <div class="h-px bg-[#DFD5C7] flex-1 mx-2"></div>
-      <span id="pill-3" class="px-3 py-1 rounded-full bg-[#EFE8DC]">3. Keyframe & Prompt</span>
+      <span id="pill-3" class="px-3 py-1 rounded-full bg-[#EFE8DC]">3. 3-Act Storyboard</span>
       <div class="h-px bg-[#DFD5C7] flex-1 mx-2"></div>
-      <span id="pill-4" class="px-3 py-1 rounded-full bg-[#EFE8DC]">4. Story Video</span>
+      <span id="pill-4" class="px-3 py-1 rounded-full bg-[#EFE8DC]">4. Narrated Film</span>
     </div>
   </div>
 
@@ -55,9 +55,8 @@
     <section id="step-1" class="space-y-6">
       <div class="text-center max-w-xl mx-auto space-y-2">
         <h1 class="text-3xl sm:text-4xl font-bold text-[#231F1C]">What kind of story are we directing today?</h1>
-        <p class="text-sm text-[#6B6056]">Select a visual world below. Gemini will interview you about your scene, illustrate a 9:16 keyframe, and animate it into a story clip.</p>
+        <p class="text-sm text-[#6B6056]">Select a visual world below. Every detail you enter will be painted across a 3-scene 9:16 storyboard and brought to life with voiceover narration and ambient sound.</p>
       </div>
-
       <div id="archetypeGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-2"></div>
     </section>
 
@@ -67,105 +66,77 @@
         <div class="flex items-center justify-between border-b border-[#EFE8DC] pb-4">
           <div>
             <span id="selectedBadge" class="text-xs font-semibold uppercase tracking-wider text-[#3D6B52]"></span>
-            <h2 class="text-2xl font-bold mt-1">Shape your scene</h2>
+            <h2 class="text-2xl font-bold mt-1">Direct every detail of your scene</h2>
           </div>
           <button onclick="goToStep(1)" class="text-xs text-[#6B6056] underline hover:text-[#2C2621]">Change world</button>
         </div>
 
         <div id="questionsContainer" class="space-y-5"></div>
 
-        <div class="pt-2 flex items-center justify-between gap-3">
-          <button type="button" onclick="fillDemoAnswers()" class="text-xs px-3.5 py-2.5 rounded-xl bg-[#F4EFE6] hover:bg-[#EAE1D3] text-[#4E443B] font-medium">
-            Auto-fill example answers
+        <div class="pt-2 flex flex-wrap items-center justify-between gap-3">
+          <button type="button" onclick="fillDemoAnswers()" class="text-xs px-4 py-2.5 rounded-xl bg-[#F4EFE6] hover:bg-[#EAE1D3] text-[#4E443B] font-medium">
+            Auto-fill structured example details
           </button>
           <button type="button" onclick="generateStoryboard()"
             class="px-6 py-3 rounded-xl bg-[#3D6B52] hover:bg-[#2F5540] text-white font-semibold text-sm shadow-sm transition">
-            Craft Prompt & Generate Frame →
+            Generate 3-Scene Storyboard →
           </button>
         </div>
       </div>
     </section>
 
-    <!-- STEP 3: Generated Prompt + Keyframe Image -->
-    <section id="step-3" class="hidden max-w-4xl mx-auto">
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
-        
-        <!-- Left: 9:16 Keyframe Display -->
-        <div class="md:col-span-5 bg-white border border-[#E5DDD0] rounded-2xl p-4 shadow-sm space-y-3">
-          <div class="aspect-[9/16] w-full rounded-xl overflow-hidden bg-[#EFE8DC] relative flex items-center justify-center">
-            <img id="keyframeImg" crossorigin="anonymous" class="w-full h-full object-cover hidden" alt="Generated Story Keyframe" />
-            <div id="imageLoader" class="text-center p-6 space-y-2">
-              <div class="w-8 h-8 border-2 border-[#3D6B52] border-t-transparent rounded-full animate-spin mx-auto"></div>
-              <p class="text-xs font-medium text-[#5C5248]" id="step3StatusText">Gemini is writing director prompts...</p>
-            </div>
-          </div>
-          <a id="downloadImgLink" download="kathaframe-keyframe.jpg" target="_blank"
-            class="hidden block text-center text-xs py-2 rounded-lg border border-[#D8CEC0] hover:bg-[#F5EFE6] font-medium text-[#4E443B]">
-            Download 9:16 Keyframe
-          </a>
-        </div>
-
-        <!-- Right: Director's Prompt Breakdown & Animate CTA -->
-        <div class="md:col-span-7 bg-white border border-[#E5DDD0] rounded-2xl p-6 shadow-sm space-y-5">
+    <!-- STEP 3: 3-Act Visual Storyboard -->
+    <section id="step-3" class="hidden max-w-5xl mx-auto space-y-6">
+      <div class="bg-white border border-[#E5DDD0] rounded-2xl p-6 shadow-sm space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#EFE8DC] pb-4">
           <div>
-            <span class="text-xs font-semibold uppercase tracking-wider text-[#3D6B52]">Director's Blueprint</span>
-            <h2 class="text-2xl font-bold mt-1" id="storyTitleDisplay">Untitled Scene</h2>
+            <span class="text-xs font-semibold uppercase tracking-wider text-[#3D6B52]">3-Act Director's Storyboard</span>
+            <h2 class="text-2xl font-bold mt-1" id="storyTitleDisplay">Scripting Story...</h2>
           </div>
-
-          <div class="space-y-2">
-            <label class="text-xs font-semibold text-[#5C5248] uppercase">1. Keyframe Visual Prompt (9:16)</label>
-            <textarea id="imagePromptBox" rows="4"
-              class="w-full text-xs leading-relaxed p-3 rounded-xl bg-[#FAF6F0] border border-[#E2D9CB] focus:outline-none"></textarea>
-          </div>
-
-          <div class="space-y-2">
-            <label class="text-xs font-semibold text-[#5C5248] uppercase">2. Motion & Spatial Audio Prompt</label>
-            <textarea id="videoPromptBox" rows="4"
-              class="w-full text-xs leading-relaxed p-3 rounded-xl bg-[#FAF6F0] border border-[#E2D9CB] focus:outline-none"></textarea>
-          </div>
-
-          <div class="pt-2 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
             <button onclick="goToStep(2)" class="text-xs px-4 py-2.5 rounded-xl border border-[#D8CEC0] hover:bg-[#F5EFE6]">
-              ← Edit Answers
+              ← Edit Details
             </button>
-            <button id="animateBtn" onclick="animateVideo()" disabled
+            <button id="animateBtn" onclick="playStoryFilm()" disabled
               class="px-6 py-3 rounded-xl bg-[#C85A32] hover:bg-[#AD4A26] disabled:opacity-40 text-white font-semibold text-sm shadow-sm transition">
-              Animate Frame into Story Video
+              Play Narrated 3-Scene Film →
             </button>
           </div>
         </div>
 
+        <div id="step3StatusBanner" class="text-xs font-medium text-[#5C5248] bg-[#FAF6F0] px-4 py-3 rounded-xl border border-[#E6DDD0]">
+          Gemini is locking in your visual details across 3 acts...
+        </div>
+
+        <!-- 3 Scene Cards -->
+        <div id="scenesGrid" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
       </div>
     </section>
 
-    <!-- STEP 4: Final Story Video -->
+    <!-- STEP 4: Final 3-Scene Cinematic Film with Voiceover -->
     <section id="step-4" class="hidden max-w-md mx-auto">
       <div class="bg-white border border-[#E5DDD0] rounded-2xl p-5 shadow-sm space-y-4 text-center">
-        <span class="text-xs font-semibold uppercase tracking-wider text-[#C85A32]">Final Cut • 9:16 Vertical</span>
-        <h2 class="text-2xl font-bold" id="finalTitleDisplay">Your Story Clip</h2>
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-[#C85A32]">Final Cut • Voiceover + Ambient</span>
+          <span id="audioStatusBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-[#E8EFEA] text-[#2F5741] font-medium">Voiceover Active</span>
+        </div>
+        <h2 class="text-2xl font-bold" id="finalTitleDisplay">Your Story Film</h2>
 
-        <div class="aspect-[9/16] w-full rounded-xl overflow-hidden bg-[#1D1A17] relative flex items-center justify-center">
-          <canvas id="storyCanvas" width="540" height="960" class="w-full h-full object-cover hidden"></canvas>
-          <video id="storyVideoPlayer" controls autoplay loop playsinline class="w-full h-full object-cover hidden"></video>
-          <div id="videoLoader" class="text-center p-6 space-y-3 text-[#FAF6F0]">
-            <div class="w-9 h-9 border-2 border-[#E07A5F] border-t-transparent rounded-full animate-spin mx-auto"></div>
-            <p class="text-sm font-medium">Rendering 8s animated story clip...</p>
-            <p class="text-xs text-[#B5AAA0]">Applying camera push-in, atmospheric particles & title overlay.</p>
-          </div>
+        <div class="aspect-[9/16] w-full rounded-xl overflow-hidden bg-[#1D1A17] relative flex items-center justify-center shadow-inner">
+          <canvas id="storyCanvas" width="540" height="960" class="w-full h-full object-cover"></canvas>
         </div>
 
         <div class="flex flex-wrap justify-center gap-2.5 pt-1">
           <button onclick="goToStep(3)" class="text-xs px-4 py-2.5 rounded-xl border border-[#D8CEC0] hover:bg-[#F5EFE6]">
-            ← Back to Frame
+            ← Back to Storyboard
           </button>
-          <a id="downloadVideoLink" download="kathaframe-story.webm"
-            class="hidden text-xs px-4 py-2.5 rounded-xl bg-[#3D6B52] text-white font-semibold hover:bg-[#2F5540]">
+          <button onclick="playStoryFilm()" class="text-xs px-4 py-2.5 rounded-xl bg-[#3D6B52] text-white font-semibold hover:bg-[#2F5540]">
+            Replay w/ Voice
+          </button>
+          <a id="downloadVideoLink" download="kathaframe-story-film.webm"
+            class="hidden text-xs px-4 py-2.5 rounded-xl bg-[#C85A32] text-white font-semibold hover:bg-[#AD4A26]">
             Download Video
           </a>
-          <button id="copyPromptBtn" onclick="copyMotionPrompt()"
-            class="text-xs px-4 py-2.5 rounded-xl bg-[#F4EFE6] hover:bg-[#EAE1D3] text-[#4E443B] font-medium">
-            Copy Prompt for Flow
-          </button>
         </div>
       </div>
     </section>
@@ -173,45 +144,71 @@
   </main>
 
   <script>
-    // 1. Story Archetypes & Tailored Questions
     const ARCHETYPES = [
       {
         id: 'monsoon-chai',
         title: 'Monsoon Chai & Slice-of-Life',
         tag: 'Cozy Rain • Bengaluru Streets',
-        desc: 'Warm tungsten bulbs glowing against rain-soaked blue shutters, steaming steel tumblers, and quiet evening shelter.',
+        desc: 'Warm tungsten bulbs glowing against rain-soaked blue shutters, steaming glass tumblers, and quiet evening shelter.',
         accent: 'bg-[#E6EFEA] text-[#2B543E]',
-        effect: 'rain',
+        ambience: 'rain',
         questions: [
-          { q: 'Who is taking shelter from the rain, and what are they wearing?', placeholder: 'e.g., A tired engineering student in an oversized olive jacket holding a damp notebook' },
-          { q: 'What small comforting detail happens at the stall?', placeholder: 'e.g., The chaiwala pours hot ginger tea from a height into a glass tumbler, steam rising' },
-          { q: 'What audio vibe do you want? (ASMR rain/clinks or a short spoken line?)', placeholder: 'e.g., Heavy rain on a tin roof, gentle glass clink, and soft warm silence' }
+          {
+            q: 'Describe the main character(s), their outfit, and exact props in minute detail:',
+            placeholder: 'A young Indian woman with braided hair wearing an oversized olive green corduroy jacket, round silver spectacles, and a worn canvas backpack, holding a rain-speckled spiral notebook and a steaming glass tumbler of ginger chai'
+          },
+          {
+            q: 'Describe the exact setting, lighting, and background elements:',
+            placeholder: 'A cozy wooden roadside chai stall in Indiranagar Bengaluru at dusk, warm amber hanging Edison bulb illuminating rising steam, rain-drenched blue wooden shutters, wet asphalt reflecting neon auto-rickshaw lights, brass kettle boiling on a stove'
+          },
+          {
+            q: 'What should the background narrator voice say (or dialogue) as the story unfolds?',
+            placeholder: 'Include warm storytelling voiceover: In Bengaluru, the evening monsoon never asks permission. Under a tin roof smelling of crushed ginger and wet earth, a single glass of hot chai turns a long day into quiet peace.'
+          }
         ]
       },
       {
         id: 'kitchen-asmr',
         title: 'Grandmother’s Courtyard Kitchen',
-        tag: 'Golden Dusk • Food ASMR',
-        desc: '3D hand-painted textures of brass vessels, crackling mustard seeds, rising steam, and golden late-afternoon sunbeams.',
+        tag: 'Golden Dusk • Heritage Kitchen',
+        desc: 'Hand-painted textures of hammered brass vessels, crackling mustard seeds, rising steam, and golden late-afternoon sunbeams.',
         accent: 'bg-[#F9EBE2] text-[#9E4322]',
-        effect: 'steam',
+        ambience: 'warm',
         questions: [
-          { q: 'Who is cooking, and what does the kitchen look like?', placeholder: 'e.g., An elderly grandmother with silver hair in a sunlit terracotta courtyard kitchen' },
-          { q: 'What dish is being prepared right now?', placeholder: 'e.g., Flipping a golden ghee-roasted masala dosa on a cast-iron tawa' },
-          { q: 'What sensory sounds should stand out?', placeholder: 'e.g., Crisp sizzle of batter hitting hot iron, distant temple bells, chirping sparrows' }
+          {
+            q: 'Describe the main character(s), their outfit, and exact props in minute detail:',
+            placeholder: 'An elderly Indian grandmother with silver hair tied in a neat bun, wearing a soft maroon cotton saree with a gold border and small glass bangles, holding a seasoned iron spatula beside a stack of fresh banana leaves'
+          },
+          {
+            q: 'Describe the exact setting, lighting, and background elements:',
+            placeholder: 'A sunlit traditional terracotta-tiled courtyard kitchen at golden hour, warm sunbeams slanting through wooden lattice windows, hammered brass spice box, clay pots, and a crispy golden ghee dosa sizzling on a cast-iron tawa'
+          },
+          {
+            q: 'What should the background narrator voice say (or dialogue) as the story unfolds?',
+            placeholder: 'Include warm storytelling voiceover: Before a word is spoken, the sizzle of ghee on hot iron says welcome home. Every fold of the golden dosa carries years of quiet love and afternoon sunlight.'
+          }
         ]
       },
       {
         id: 'campus-dusk',
         title: 'Late-Night Campus & Digicam Nostalgia',
         tag: 'Warm Amber • Friendship',
-        desc: 'Soft Y2K digicam glow, empty college corridors after a hackathon, shared headphones, and quiet ambition.',
+        desc: 'Soft Y2K digicam glow, quiet college rooftops after a build sprint, shared headphones, and starry city horizons.',
         accent: 'bg-[#EAEAF6] text-[#3B3C7A]',
-        effect: 'dust',
+        ambience: 'night',
         questions: [
-          { q: 'Who is in the scene, and where on campus are they?', placeholder: 'e.g., Two best friends sitting on the rooftop steps overlooking glowing city lights' },
-          { q: 'What are they doing in this quiet moment?', placeholder: 'e.g., Sharing a packet of biscuits and sketching an app idea in a spiral notebook' },
-          { q: 'Should there be a short line of dialogue or pure ambient night breeze?', placeholder: 'e.g., Soft wind rustling neem leaves and a hopeful line: "We actually built it."' }
+          {
+            q: 'Describe the main character(s), their outfit, and exact props in minute detail:',
+            placeholder: 'Two college best friends sitting side-by-side on concrete steps, one in a navy oversized hoodie with wired headphones around her neck, the other in a checked flannel shirt holding a glowing laptop covered in hackathon stickers and a half-empty packet of Parle-G biscuits'
+          },
+          {
+            q: 'Describe the exact setting, lighting, and background elements:',
+            placeholder: 'A quiet college terrace overlooking the twinkling bokeh city skyline of Bengaluru at twilight, warm string lights strung along the parapet, swaying neem tree branches silhouetted against a deep indigo-violet sunset sky'
+          },
+          {
+            q: 'What should the background narrator voice say (or dialogue) as the story unfolds?',
+            placeholder: 'Include warm storytelling voiceover: Hours after the campus gates grew quiet, the city lights flickered on below. With cold biscuits and a glowing screen, they realized the best ideas are built at midnight.'
+          }
         ]
       },
       {
@@ -220,20 +217,32 @@
         tag: 'Fireflies • Studio Wonder',
         desc: 'Lush emerald paddy fields at blue hour, swaying banyan leaves, glowing fireflies, and gentle childhood wonder.',
         accent: 'bg-[#E5F0EC] text-[#24594B]',
-        effect: 'fireflies',
+        ambience: 'night',
         questions: [
-          { q: 'Who is walking along the village path?', placeholder: 'e.g., A young girl carrying a glowing brass lantern beside a misty pond' },
-          { q: 'What subtle magical moment unfolds?', placeholder: 'e.g., Dozens of golden fireflies lift off from the tall grass and swirl around her' },
-          { q: 'What sounds complete the atmosphere?', placeholder: 'e.g., Gentle evening crickets, soft footsteps on damp earth, distant flute melody' }
+          {
+            q: 'Describe the main character(s), their outfit, and exact props in minute detail:',
+            placeholder: 'A young Indian girl with short windswept hair wearing a mustard-yellow cotton frock and red ribbon, carrying a vintage glowing brass oil lantern in one hand and a woven basket of wild jasmine flowers in the other'
+          },
+          {
+            q: 'Describe the exact setting, lighting, and background elements:',
+            placeholder: 'A narrow earthen pathway winding between lush emerald-green paddy fields at blue hour, a still lotus pond reflecting the crescent moon, ancient banyan tree roots, and hundreds of golden fireflies swirling through the mist'
+          },
+          {
+            q: 'What should the background narrator voice say (or dialogue) as the story unfolds?',
+            placeholder: 'Include warm storytelling voiceover: As twilight settled over the paddy fields, the lantern light woke the sleeping grass. Hundreds of golden fireflies rose like tiny stars, turning an ordinary walk home into magic.'
+          }
         ]
       }
     ];
 
     let selectedArchetype = null;
-    let currentSceneTitle = 'Untitled Scene';
+    let storyScenes = [];
+    let currentSceneTitle = 'Untitled Story';
     let animationFrameId = null;
+    let audioCtx = null;
+    let ambientNodes = [];
 
-    // Render Archetype Cards on Load
+    // Render Archetype Cards
     const grid = document.getElementById('archetypeGrid');
     ARCHETYPES.forEach(item => {
       const card = document.createElement('button');
@@ -258,8 +267,8 @@
       container.innerHTML = item.questions.map((qObj, idx) => `
         <div class="space-y-1.5">
           <label class="block text-sm font-semibold text-[#2C2621]">${idx + 1}. ${qObj.q}</label>
-          <input id="ans-${idx}" type="text" placeholder="${qObj.placeholder}"
-            class="w-full text-sm px-3.5 py-2.5 rounded-xl border border-[#D8CEC0] bg-[#FAF6F0] focus:bg-white focus:outline-none focus:border-[#3D6B52]" />
+          <textarea id="ans-${idx}" rows="3" placeholder="${qObj.placeholder}"
+            class="w-full text-xs leading-relaxed px-3.5 py-2.5 rounded-xl border border-[#D8CEC0] bg-[#FAF6F0] focus:bg-white focus:outline-none focus:border-[#3D6B52]"></textarea>
         </div>
       `).join('');
       goToStep(2);
@@ -268,12 +277,23 @@
     function fillDemoAnswers() {
       if (!selectedArchetype) return;
       selectedArchetype.questions.forEach((qObj, idx) => {
-        document.getElementById(`ans-${idx}`).value = qObj.placeholder.replace(/^e\.g\.,\s*/i, '');
+        document.getElementById(`ans-${idx}`).value = qObj.placeholder;
       });
+    }
+
+    function stopAllAudio() {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      ambientNodes.forEach(node => {
+        try { node.stop(); node.disconnect(); } catch (e) {}
+      });
+      ambientNodes = [];
     }
 
     function goToStep(stepNum) {
       if (animationFrameId) cancelAnimationFrame(animationFrameId);
+      stopAllAudio();
       [1, 2, 3, 4].forEach(n => {
         document.getElementById(`step-${n}`).classList.toggle('hidden', n !== stepNum);
         const pill = document.getElementById(`pill-${n}`);
@@ -292,38 +312,43 @@
       return key;
     }
 
-    // STEP 3: Gemini 3.5 Flash-Lite Prompt Architect + Free 9:16 Keyframe Image
+    // STEP 3: Script 3-Act Story preserving EVERY minute user detail + Generate 3 Distinct Frames
     async function generateStoryboard() {
       const apiKey = getApiKey();
-      const answers = selectedArchetype.questions.map((qObj, idx) => {
-        const val = document.getElementById(`ans-${idx}`).value.trim() || qObj.placeholder;
-        return `Q: ${qObj.q}\nA: ${val}`;
-      }).join('\n\n');
+      const charDetails = document.getElementById('ans-0').value.trim() || selectedArchetype.questions[0].placeholder;
+      const envDetails = document.getElementById('ans-1').value.trim() || selectedArchetype.questions[1].placeholder;
+      const voiceDetails = document.getElementById('ans-2').value.trim() || selectedArchetype.questions[2].placeholder;
 
       goToStep(3);
-      document.getElementById('keyframeImg').classList.add('hidden');
-      document.getElementById('downloadImgLink').classList.add('hidden');
-      document.getElementById('imageLoader').classList.remove('hidden');
+      storyScenes = [];
       document.getElementById('animateBtn').disabled = true;
-      document.getElementById('step3StatusText').textContent = 'Gemini is crafting your cinematic prompts...';
+      document.getElementById('scenesGrid').innerHTML = '';
+      const statusBanner = document.getElementById('step3StatusBanner');
+      statusBanner.textContent = 'Step 1/2: Gemini is scripting your 3-act story with every visual & voiceover detail...';
 
       try {
-        // Call 1: Gemini 3.5 Flash-Lite (Free Tier) writes structured image & video prompts
-        const architectRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`, {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             contents: [{
               parts: [{
-                text: `You are an acclaimed anime film director blending Studio Ghibli warmth with authentic Indian textures.
-Story World: ${selectedArchetype.title} (${selectedArchetype.desc})
-User's Scene Inputs:
-${answers}
+                text: `You are an acclaimed anime film director creating a 3-shot short film in a lush Studio Ghibli-inspired Indian aesthetic.
 
-Generate a JSON object with:
-1. "title": A poetic 3-5 word title for this scene.
-2. "image_prompt": A rich, detailed 9:16 vertical keyframe prompt specifying Studio Ghibli hand-painted anime style, warm lighting, camera framing, Indian architectural/cultural details, and textures (no text or watermarks).
-3. "video_motion_prompt": A 10-second image-to-video motion & audio direction prompt describing subtle character motion, environmental physics (steam, rain, leaves, light), smooth camera movement, and rich spatial ASMR sound effects or brief natural dialogue.`
+CRITICAL INSTRUCTION: You MUST preserve and explicitly include EVERY SINGLE MINUTE VISUAL DETAIL specified by the user below (every piece of clothing, color, accessory, prop, food item, lighting source, and background element) inside the visual prompts so nothing the user asked for is omitted.
+
+Story World: ${selectedArchetype.title}
+Character & Props (MUST include all details): ${charDetails}
+Setting, Lighting & Background (MUST include all details): ${envDetails}
+User's Voiceover / Audio Request: ${voiceDetails}
+
+Return a JSON object with:
+1. "title": A poetic 3-5 word film title.
+2. "use_voiceover": Boolean (true if user wants narration/voice/dialogue, false ONLY if user explicitly asked for pure silence/no voice).
+3. "scenes": An array of exactly 3 sequential scenes (Act I: Establishing the World & Character, Act II: Close-up Action & Sensory Detail, Act III: Emotional Warm Resolution). Each item must have:
+   - "act": e.g., "Act I — Evening Shelter"
+   - "voiceover_line": A natural, expressive 1-sentence spoken narration or dialogue line (12–18 words) that matches the user's voice/story request and advances the narrative.
+   - "visual_prompt": A hyper-detailed Studio Ghibli hand-painted anime keyframe prompt (9:16 vertical, cinematic rim lighting, rich textures) that explicitly names all of the user's character details, outfit, props, and setting elements while varying the camera framing across the 3 acts (Act 1: medium-wide shot, Act 2: intimate close-up on the action/props, Act 3: warm golden atmospheric shot). No text or watermarks in the image.`
               }]
             }],
             generationConfig: {
@@ -332,186 +357,263 @@ Generate a JSON object with:
                 type: 'OBJECT',
                 properties: {
                   title: { type: 'STRING' },
-                  image_prompt: { type: 'STRING' },
-                  video_motion_prompt: { type: 'STRING' }
+                  use_voiceover: { type: 'BOOLEAN' },
+                  scenes: {
+                    type: 'ARRAY',
+                    items: {
+                      type: 'OBJECT',
+                      properties: {
+                        act: { type: 'STRING' },
+                        voiceover_line: { type: 'STRING' },
+                        visual_prompt: { type: 'STRING' }
+                      },
+                      required: ['act', 'voiceover_line', 'visual_prompt']
+                    }
+                  }
                 },
-                required: ['title', 'image_prompt', 'video_motion_prompt']
+                required: ['title', 'use_voiceover', 'scenes']
               }
             }
           })
         });
 
-        const architectData = await architectRes.json();
-        if (!architectRes.ok) throw new Error(architectData.error?.message || 'Prompt generation failed');
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || 'Story scripting failed');
 
-        const blueprint = JSON.parse(architectData.candidates[0].content.parts[0].text);
-        currentSceneTitle = blueprint.title;
-        document.getElementById('storyTitleDisplay').textContent = blueprint.title;
-        document.getElementById('finalTitleDisplay').textContent = blueprint.title;
-        document.getElementById('imagePromptBox').value = blueprint.image_prompt;
-        document.getElementById('videoPromptBox').value = blueprint.video_motion_prompt;
+        const script = JSON.parse(data.candidates[0].content.parts[0].text);
+        currentSceneTitle = script.title;
+        document.getElementById('storyTitleDisplay').textContent = script.title;
+        document.getElementById('finalTitleDisplay').textContent = script.title;
 
-        // Call 2: Free 9:16 Keyframe Image Generation (Zero billing required)
-        document.getElementById('step3StatusText').textContent = 'Painting your 9:16 keyframe...';
-        const shortVisualPrompt = blueprint.image_prompt.slice(0, 650);
-        const encodedPrompt = encodeURIComponent(shortVisualPrompt);
-        const seed = Math.floor(Math.random() * 999999);
-        const freeImageUrl = `https://image.pollinations.ai/prompt/${encodedPrompt}?width=720&height=1280&model=flux&nologo=true&seed=${seed}`;
+        const scenesGrid = document.getElementById('scenesGrid');
+        scenesGrid.innerHTML = script.scenes.map((sc, i) => `
+          <div class="bg-[#FAF6F0] border border-[#E5DDD0] rounded-xl p-3.5 space-y-3 flex flex-col">
+            <div class="aspect-[9/16] w-full rounded-lg overflow-hidden bg-[#EFE8DC] relative flex items-center justify-center">
+              <img id="scene-img-${i}" crossorigin="anonymous" class="w-full h-full object-cover hidden" />
+              <div id="scene-loader-${i}" class="text-center p-4 space-y-2">
+                <div class="w-6 h-6 border-2 border-[#3D6B52] border-t-transparent rounded-full animate-spin mx-auto"></div>
+                <p class="text-[11px] text-[#6B6056]">Painting Scene ${i + 1}...</p>
+              </div>
+            </div>
+            <div class="space-y-1.5 flex-1">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-[#3D6B52]">${sc.act}</span>
+              <p class="text-xs font-medium text-[#2C2621] leading-snug">🎙️ "${sc.voiceover_line}"</p>
+              <p class="text-[10px] text-[#7A6F64] line-clamp-3">${sc.visual_prompt}</p>
+            </div>
+          </div>
+        `).join('');
 
-        const imgEl = document.getElementById('keyframeImg');
-        await new Promise((resolve, reject) => {
-          imgEl.onload = resolve;
-          imgEl.onerror = () => reject(new Error('Image server busy—click "Craft Prompt & Generate Frame" again.'));
-          imgEl.src = freeImageUrl;
-        });
+        statusBanner.textContent = 'Step 2/2: Painting all 3 high-detail 9:16 scenes...';
 
-        imgEl.classList.remove('hidden');
-        document.getElementById('imageLoader').classList.add('hidden');
+        await Promise.all(script.scenes.map(async (sc, i) => {
+          // Keep full rich prompt (up to 900 chars) so minute visual details stay intact
+          const fullPrompt = encodeURIComponent(`Studio Ghibli anime film still, lush hand-painted background, cinematic lighting, ${sc.visual_prompt}`.slice(0, 950));
+          const url = `https://image.pollinations.ai/prompt/${fullPrompt}?width=720&height=1280&model=flux&nologo=true&seed=${2026 + i * 113 + Math.floor(Math.random() * 400)}`;
+          const imgEl = document.getElementById(`scene-img-${i}`);
+          await new Promise((resolve, reject) => {
+            imgEl.onload = resolve;
+            imgEl.onerror = () => reject(new Error(`Scene ${i + 1} image failed to load—click Generate again.`));
+            imgEl.src = url;
+          });
+          imgEl.classList.remove('hidden');
+          document.getElementById(`scene-loader-${i}`).classList.add('hidden');
+          storyScenes[i] = { ...sc, use_voiceover: script.use_voiceover, imgElement: imgEl };
+        }));
+
+        statusBanner.textContent = 'All 3 scenes painted! Click "Play Narrated 3-Scene Film" to watch with voiceover & ambient audio.';
         document.getElementById('animateBtn').disabled = false;
 
-        const dlImg = document.getElementById('downloadImgLink');
-        dlImg.href = freeImageUrl;
-        dlImg.classList.remove('hidden');
-
       } catch (err) {
-        document.getElementById('step3StatusText').textContent = `Error: ${err.message}`;
+        statusBanner.textContent = `Error: ${err.message}`;
       }
     }
 
-    // STEP 4: 100% Free In-Browser Cinematic Story Animator + MP4/WebM Recorder
-    async function animateVideo() {
+    // Procedural Ambient Soundscape (Soft Rain / Warm Cinema Pad) via Web Audio API
+    function startAmbientAudio(type) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        // Warm low ambient chord pad
+        const freqs = type === 'rain' ? [174.61, 220.0, 261.63] : [196.0, 246.94, 293.66];
+        freqs.forEach(f => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = f;
+          gain.gain.value = 0.025;
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          ambientNodes.push(osc);
+        });
+
+        // Soft filtered rain texture if monsoon archetype
+        if (type === 'rain') {
+          const bufferSize = audioCtx.sampleRate * 2;
+          const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+
+          const noise = audioCtx.createBufferSource();
+          noise.buffer = buffer;
+          noise.loop = true;
+
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.value = 900;
+
+          const gain = audioCtx.createGain();
+          gain.gain.value = 0.03;
+
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(audioCtx.destination);
+          noise.start();
+          ambientNodes.push(noise);
+        }
+      } catch (e) {}
+    }
+
+    // Speak each scene's narration aloud cleanly
+    function speakLine(text) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      const voices = window.speechSynthesis.getVoices();
+      const preferred = voices.find(v => /en-IN|Google UK English Female|Samantha|Daniel/i.test(v.name));
+      if (preferred) utter.voice = preferred;
+      utter.rate = 0.94;
+      utter.pitch = 1.02;
+      utter.volume = 1.0;
+      window.speechSynthesis.speak(utter);
+    }
+
+    // STEP 4: Multi-Scene Cinematic Film Player with Synced Voiceover + Subtitles
+    function playStoryFilm() {
+      if (storyScenes.length < 3) return;
       goToStep(4);
+
       const canvas = document.getElementById('storyCanvas');
-      const player = document.getElementById('storyVideoPlayer');
-      const loader = document.getElementById('videoLoader');
       const dlLink = document.getElementById('downloadVideoLink');
-
-      player.classList.add('hidden');
-      canvas.classList.add('hidden');
+      const audioBadge = document.getElementById('audioStatusBadge');
       dlLink.classList.add('hidden');
-      loader.classList.remove('hidden');
 
-      const img = document.getElementById('keyframeImg');
+      const useVoice = storyScenes[0].use_voiceover !== false;
+      audioBadge.textContent = useVoice ? '🎙️ Voiceover + Ambient Audio' : '🎵 Ambient Soundscape';
+
+      startAmbientAudio(selectedArchetype?.ambience || 'warm');
+
       const ctx = canvas.getContext('2d');
       const W = canvas.width;
       const H = canvas.height;
-      const effectType = selectedArchetype?.effect || 'dust';
+      const SCENE_DURATION = 5.5; // 5.5s per act so voiceover finishes comfortably (16.5s total)
+      const TOTAL_DURATION = SCENE_DURATION * storyScenes.length;
 
-      // Create atmospheric particles (raindrops, steam wisps, or fireflies)
-      const particles = Array.from({ length: effectType === 'rain' ? 90 : 35 }, () => ({
-        x: Math.random() * W,
-        y: Math.random() * H,
-        r: effectType === 'rain' ? 1.5 : (2 + Math.random() * 3.5),
-        speedY: effectType === 'rain' ? (10 + Math.random() * 8) : (effectType === 'steam' ? -(0.8 + Math.random() * 1.2) : (Math.random() - 0.5) * 0.8),
-        speedX: effectType === 'rain' ? -1.5 : (Math.random() - 0.5) * 0.7,
-        alpha: 0.3 + Math.random() * 0.6,
-        phase: Math.random() * Math.PI * 2
-      }));
-
-      // Record an 8-second downloadable video clip directly from Canvas
-      let recorder = null;
+      // Record downloadable video
       const chunks = [];
       try {
         const stream = canvas.captureStream(30);
-        recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+        const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
         recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
         recorder.onstop = () => {
           const blob = new Blob(chunks, { type: 'video/webm' });
-          const url = URL.createObjectURL(blob);
-          dlLink.href = url;
+          dlLink.href = URL.createObjectURL(blob);
           dlLink.classList.remove('hidden');
         };
         recorder.start();
-        setTimeout(() => { if (recorder && recorder.state === 'recording') recorder.stop(); }, 8000);
-      } catch (e) {
-        // Fallback if browser restricts MediaRecorder on cross-origin canvas
-      }
+        setTimeout(() => { if (recorder.state === 'recording') recorder.stop(); }, TOTAL_DURATION * 1000);
+      } catch (e) {}
 
-      loader.classList.add('hidden');
-      canvas.classList.remove('hidden');
-
+      let lastSpokenScene = -1;
       const startTime = performance.now();
 
-      function renderFrame(now) {
-        const elapsed = (now - startTime) / 1000;
-        // Smooth 10-second breathing Ken Burns zoom & pan
-        const progress = (Math.sin((elapsed / 10) * Math.PI - Math.PI / 2) + 1) / 2;
-        const scale = 1.0 + progress * 0.12;
-        const offsetX = -((W * scale - W) * (0.3 + progress * 0.4));
-        const offsetY = -((H * scale - H) * 0.5);
-
-        ctx.clearRect(0, 0, W, H);
-        ctx.drawImage(img, offsetX, offsetY, W * scale, H * scale);
-
-        // Warm Ghibli film vignette
-        const grad = ctx.createRadialGradient(W / 2, H / 2, H * 0.2, W / 2, H / 2, H * 0.75);
-        grad.addColorStop(0, 'rgba(255, 235, 200, 0.04)');
-        grad.addColorStop(1, 'rgba(20, 15, 10, 0.38)');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, W, H);
-
-        // Render atmospheric weather/magic particles
-        particles.forEach(p => {
-          p.x += p.speedX;
-          p.y += p.speedY;
-          if (p.y > H) { p.y = -10; p.x = Math.random() * W; }
-          if (p.y < -10) { p.y = H + 10; p.x = Math.random() * W; }
-          if (p.x < 0) p.x = W;
-          if (p.x > W) p.x = 0;
-
-          ctx.save();
-          if (effectType === 'rain') {
-            ctx.strokeStyle = `rgba(220, 238, 255, ${p.alpha * 0.55})`;
-            ctx.lineWidth = 1.4;
-            ctx.beginPath();
-            ctx.moveTo(p.x, p.y);
-            ctx.lineTo(p.x - 3, p.y + 18);
-            ctx.stroke();
-          } else if (effectType === 'fireflies') {
-            const glow = 0.4 + 0.6 * Math.sin(elapsed * 3 + p.phase);
-            ctx.fillStyle = `rgba(255, 232, 120, ${glow})`;
-            ctx.shadowColor = '#FFD54F';
-            ctx.shadowBlur = 12;
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-            ctx.fill();
+      function wrapText(text, maxWidth) {
+        const words = text.split(' ');
+        const lines = [];
+        let line = '';
+        for (const w of words) {
+          const test = line ? `${line} ${w}` : w;
+          if (ctx.measureText(test).width > maxWidth && line) {
+            lines.push(line);
+            line = w;
           } else {
-            ctx.fillStyle = `rgba(255, 248, 235, ${p.alpha * 0.35})`;
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.r * 1.4, 0, Math.PI * 2);
-            ctx.fill();
+            line = test;
           }
-          ctx.restore();
-        });
-
-        // Subtle cinematic title card fade-in at bottom
-        const titleAlpha = Math.min(1, Math.max(0, (elapsed - 0.5) / 1.5));
-        ctx.save();
-        ctx.fillStyle = `rgba(255, 250, 240, ${titleAlpha * 0.92})`;
-        ctx.font = '600 22px Fraunces, Georgia, serif';
-        ctx.textAlign = 'center';
-        ctx.shadowColor = 'rgba(0,0,0,0.75)';
-        ctx.shadowBlur = 10;
-        ctx.fillText(currentSceneTitle, W / 2, H - 54);
-        ctx.restore();
-
-        animationFrameId = requestAnimationFrame(renderFrame);
+        }
+        if (line) lines.push(line);
+        return lines;
       }
 
-      animationFrameId = requestAnimationFrame(renderFrame);
-    }
+      function render(now) {
+        const elapsedTotal = (now - startTime) / 1000;
+        const loopElapsed = elapsedTotal % TOTAL_DURATION;
+        const sceneIdx = Math.floor(loopElapsed / SCENE_DURATION);
+        const sceneTime = loopElapsed % SCENE_DURATION;
+        const currentScene = storyScenes[sceneIdx];
+        const nextScene = storyScenes[(sceneIdx + 1) % storyScenes.length];
 
-    function copyMotionPrompt() {
-      const promptText = document.getElementById('videoPromptBox').value;
-      navigator.clipboard.writeText(promptText);
-      const btn = document.getElementById('copyPromptBtn');
-      btn.textContent = 'Copied!';
-      setTimeout(() => { btn.textContent = 'Copy Prompt for Flow'; }, 2000);
+        // Trigger voiceover once per scene during first playthrough
+        if (elapsedTotal < TOTAL_DURATION && sceneIdx !== lastSpokenScene) {
+          lastSpokenScene = sceneIdx;
+          if (useVoice) speakLine(currentScene.voiceover_line);
+        }
+
+        ctx.clearRect(0, 0, W, H);
+
+        // Smooth directional camera movement
+        const progress = sceneTime / SCENE_DURATION;
+        const scale = 1.03 + progress * 0.09;
+        const panX = sceneIdx % 2 === 0 ? -progress * 28 : -(28 - progress * 28);
+        const panY = -18 - progress * 12;
+        ctx.drawImage(currentScene.imgElement, panX, panY, W * scale, H * scale);
+
+        // Smooth 0.8s crossfade to next scene
+        if (sceneTime > SCENE_DURATION - 0.8) {
+          const fadeAlpha = (sceneTime - (SCENE_DURATION - 0.8)) / 0.8;
+          ctx.save();
+          ctx.globalAlpha = fadeAlpha;
+          ctx.drawImage(nextScene.imgElement, 0, -18, W * 1.03, H * 1.03);
+          ctx.restore();
+        }
+
+        // Subtle warm cinema letterbox & bottom gradient
+        ctx.fillStyle = 'rgba(12, 10, 9, 0.85)';
+        ctx.fillRect(0, 0, W, 34);
+        ctx.fillRect(0, H - 34, W, 34);
+
+        const grad = ctx.createLinearGradient(0, H * 0.56, 0, H - 34);
+        grad.addColorStop(0, 'rgba(15, 12, 10, 0)');
+        grad.addColorStop(1, 'rgba(15, 12, 10, 0.88)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, H * 0.56, W, H * 0.44 - 34);
+
+        // Act Title + Narration Subtitle
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#E8C58E';
+        ctx.font = '600 12px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(currentScene.act.toUpperCase(), W / 2, H - 148);
+
+        ctx.fillStyle = '#FAF6F0';
+        ctx.font = '500 19px Fraunces, Georgia, serif';
+        const lines = wrapText(currentScene.voiceover_line, W - 64);
+        lines.forEach((ln, idx) => {
+          ctx.fillText(ln, W / 2, H - 116 + idx * 26);
+        });
+        ctx.restore();
+
+        animationFrameId = requestAnimationFrame(render);
+      }
+
+      animationFrameId = requestAnimationFrame(render);
     }
 
     function resetApp() {
       if (animationFrameId) cancelAnimationFrame(animationFrameId);
+      stopAllAudio();
       selectedArchetype = null;
+      storyScenes = [];
       goToStep(1);
     }
   </script>
